@@ -10,10 +10,12 @@
   --surface-2: #e4ddd0;
   --ink: #162a2c;
   --ink-soft: #3b4f51;
-  --ink-faint: #5e6c69;
+  --ink-faint: #55625f;
   --line: rgb(22 42 44 / 0.11);
   --line-strong: rgb(22 42 44 / 0.2);
   --accent: #a14c26;
+  /* Terracotta for small text: 6.6:1 on Alabaster, 5.6:1 on Linen (WCAG AA). */
+  --accent-text: #8a3d1b;
   --accent-soft: rgb(161 76 38 / 0.09);
   --sage: #2b4c4f;
   --sage-soft: rgb(43 76 79 / 0.08);
@@ -22,9 +24,11 @@
   --device-base-from: #e1dbd0;
   --device-base-to: #bdb5a8;
 
-  --display-family: var(--font-instrument), "Times New Roman", serif;
-  --body-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --mono-family: var(--font-geist-mono), ui-monospace, monospace;
+  /* One family per language: Plus Jakarta Sans (Latin), IBM Plex Sans Arabic (Arabic). */
+  --body-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --display-family: var(--body-family);
+  /* Device mock-ups only; no web font is loaded for it. */
+  --mono-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
 
@@ -39,6 +43,8 @@
   --line: rgb(244 239 230 / 0.09);
   --line-strong: rgb(244 239 230 / 0.18);
   --accent: #dc8e66;
+  /* 7.7:1 on the dark background, 5.9:1 on the raised surfaces. */
+  --accent-text: #e39a73;
   --accent-soft: rgb(220 142 102 / 0.1);
   --sage: #8fb3b0;
   --sage-soft: rgb(143 179 176 / 0.09);
@@ -50,8 +56,7 @@
 }
 
 html[lang="ar"] {
-  --display-family: var(--font-naskh), var(--font-plex-arabic), serif;
-  --body-family: var(--font-plex-arabic), var(--font-geist), sans-serif;
+  --body-family: var(--font-plex-arabic), var(--font-jakarta), sans-serif;
 }
 
 @theme inline {
@@ -65,6 +70,7 @@ html[lang="ar"] {
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
   --color-sage: var(--sage);
   --color-sage-soft: var(--sage-soft);
@@ -113,34 +119,41 @@ html[lang="ar"] {
   }
 }
 
-/* Small capitals label above section titles. Arabic is never letter-spaced. */
-.eyebrow {
-  font-family: var(--mono-family);
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
+/* Small labels: issuer names, project meta, section numbers.
+   Heavier and less spaced than before so they hold up at small sizes. */
+.label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  line-height: 1.4;
   text-transform: uppercase;
+  color: var(--accent-text);
 }
-html[lang="ar"] .eyebrow {
-  font-family: var(--body-family);
-  font-size: 0.9rem;
+html[lang="ar"] .label {
+  font-size: 0.9375rem;
   letter-spacing: 0;
-  font-weight: 500;
+  text-transform: none;
 }
-html[lang="ar"] .latin-tight {
-  letter-spacing: 0;
+/* Section numbers: tabular figures, set apart from the word labels. */
+.num {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--accent-text);
 }
 
-/* Display type: the Latin serif is tight, the Arabic naskh needs room. */
+/* Headings: the same family as the text, in a heavy weight. */
 .display {
   font-family: var(--display-family);
-  font-weight: 400;
-  letter-spacing: -0.015em;
+  font-weight: 700;
+  letter-spacing: -0.032em;
   line-height: 1.04;
 }
 html[lang="ar"] .display {
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0;
-  line-height: 1.35;
+  line-height: 1.32;
 }
 
 /* Paper grain for the large surfaces. */
@@ -223,5 +236,29 @@ html[lang="ar"] .display {
   }
   .group:hover .seal-ring {
     transform: rotate(40deg);
+  }
+}
+
+/* Certificate viewer. */
+.cert-dialog {
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cert-dialog[open] {
+    animation: cert-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cert-dialog[open]::backdrop {
+    animation: cert-fade 0.35s ease-out;
+  }
+}
+@keyframes cert-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+@keyframes cert-fade {
+  from {
+    opacity: 0;
   }
 }

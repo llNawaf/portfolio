@@ -1,5 +1,11 @@
 {
-  "nav": { "home": "الرئيسية", "about": "نبذة", "skills": "المهارات", "certifications": "الشهادات", "projects": "المشاريع", "contact": "تواصل" },
+  "nav": {
+    "about": "نبذة",
+    "skills": "المهارات",
+    "certifications": "الشهادات",
+    "projects": "المشاريع",
+    "contact": "تواصل"
+  },
   "ui": {
     "skip": "انتقل إلى المحتوى",
     "viewProjects": "استعرض المشاريع",
@@ -13,20 +19,19 @@
     "dark": "الداكن",
     "otherLanguage": "English",
     "switchLanguage": "Read this page in English",
-    "atAGlance": "باختصار",
-    "keyOutcome": "أبرز نتيجة",
     "viewOnGithub": "عرض على GitHub",
     "privateRepo": "المستودع خاص حاليًا",
     "illustration": "توضيحي",
     "certified": "معتمدة",
-    "viewCredential": "التحقق من الشهادة",
-    "learningTitle": "مسار التعلّم",
-    "completed": "مسار مكتمل",
-    "inProgress": "قيد الدراسة",
     "email": "البريد الإلكتروني",
     "copy": "انسخ عنوان البريد",
     "copied": "تم النسخ",
     "backToTop": "العودة إلى الأعلى",
-    "builtWith": "صُمّم بـ Next.js وTailwind CSS."
+    "builtWith": "صُمّم بـ Next.js وTailwind CSS.",
+    "viewCertificate": "عرض الشهادة",
+    "close": "إغلاق",
+    "verifyCredential": "التحقق من الشهادة",
+    "verifyOnRequest": "التحقق متاح عند الطلب",
+    "newTab": "يفتح في علامة تبويب جديدة"
   }
 }

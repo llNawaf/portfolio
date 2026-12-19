@@ -11,13 +11,13 @@ const stage = (p: Project) =>
     ? "bg-[radial-gradient(90%_70%_at_50%_0%,#2b4c4f_0%,#162a2c_70%)] dark:bg-[radial-gradient(90%_70%_at_50%_0%,#24403f_0%,#0f1f21_75%)]"
     : "bg-[radial-gradient(90%_80%_at_50%_0%,var(--surface),var(--surface-2)_85%)]";
 
-async function ProjectCard({ project, index, locale, featured }: { project: Project; index: number; locale: Locale; featured: boolean }) {
+async function ProjectCard({ project, locale, featured }: { project: Project; locale: Locale; featured: boolean }) {
   const t = await getTranslations("ui");
   const title = pick(project.title, locale);
 
   return (
     <article
-      className={`group relative flex h-full min-w-0 flex-col overflow-hidden rounded-[2rem] border border-line bg-surface shadow-soft transition-[transform,box-shadow,border-color] duration-700 ease-out-soft hover:border-line-strong hover:shadow-lifted motion-safe:hover:scale-[1.012] ${
+      className={`group relative flex h-full min-w-0 flex-col overflow-hidden rounded-[2rem] border border-line bg-surface shadow-soft transition-[transform,box-shadow,border-color] duration-700 ease-out-soft hover:border-line-strong hover:shadow-lifted motion-safe:hover:-translate-y-1 ${
         featured ? "lg:grid lg:grid-cols-[1.08fr_1fr]" : ""
       }`}
     >
@@ -27,36 +27,27 @@ async function ProjectCard({ project, index, locale, featured }: { project: Proj
         } px-4 py-10`}
       >
         <div aria-hidden className="absolute inset-0 opacity-60 [background-image:radial-gradient(var(--line)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-        <ProjectVisual project={project} locale={locale} featured={featured} illustration={t("illustration")} />
+        <div className="flex size-full items-center justify-center transition-transform duration-700 ease-out-soft motion-safe:group-hover:scale-[1.03]">
+          <ProjectVisual project={project} locale={locale} featured={featured} illustration={t("illustration")} />
+        </div>
       </div>
 
       <div className={`flex flex-1 flex-col p-7 md:p-9 ${featured ? "lg:justify-center lg:p-14" : ""}`}>
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[11px] text-accent">{String(index + 1).padStart(2, "0")}</span>
-          <span aria-hidden className="h-px w-6 bg-line-strong" />
-          {project.role ? <span className="text-[13px] text-ink-faint">{pick(project.role, locale)}</span> : null}
-        </div>
-
-        <h3 className={`display mt-4 text-ink text-balance ${featured ? "text-[clamp(2rem,3.4vw,2.9rem)]" : "text-[clamp(1.7rem,2.6vw,2.15rem)]"}`}>
+        <p className="label">{pick(project.meta, locale)}</p>
+        <h3 className={`display mt-3 text-ink text-balance ${featured ? "text-[clamp(1.9rem,3.2vw,2.7rem)]" : "text-[clamp(1.5rem,2.3vw,1.9rem)] leading-[1.12]"}`}>
           {title}
         </h3>
-        <p className="mt-4 text-[15.5px] leading-relaxed text-ink-soft text-pretty">{pick(project.summary, locale)}</p>
-
-        <div className="mt-6 border-s-2 border-accent/60 ps-4">
-          <p className="eyebrow text-ink-faint">{t("keyOutcome")}</p>
-          <p className="mt-1.5 text-[15px] leading-relaxed text-ink text-pretty">{pick(project.outcome, locale)}</p>
-        </div>
+        <p className="mt-4 text-[16px] leading-relaxed text-ink-soft text-pretty">{pick(project.description, locale)}</p>
 
         <ul className="mt-6 flex flex-wrap gap-1.5" dir="ltr">
           {project.tags.map((tag) => (
-            <li key={tag} className="rounded-md bg-bg px-2.5 py-1 font-mono text-[11.5px] text-ink-soft">
+            <li key={tag} className="rounded-lg border border-line bg-bg px-2.5 py-1 text-[12.5px] font-medium text-ink-soft">
               {tag}
             </li>
           ))}
         </ul>
 
-        <div className="mt-auto pt-7">
-          {project.note ? <p className="mb-5 text-[13px] leading-relaxed text-ink-faint text-pretty">{pick(project.note, locale)}</p> : null}
+        <div className="mt-auto pt-8">
           {project.github ? (
             <a
               href={project.github}
@@ -83,18 +74,17 @@ async function ProjectCard({ project, index, locale, featured }: { project: Proj
 }
 
 export function Projects({ locale }: { locale: Locale }) {
-  const s = sections.projects;
   const [first, ...rest] = projects;
   return (
-    <Section id="projects" index="05" eyebrow={pick(s.eyebrow, locale)} title={pick(s.title, locale)} lead={pick(s.lead, locale)}>
+    <Section id="projects" index="03" title={pick(sections.projects.title, locale)}>
       <div className="grid gap-6 md:gap-8 [&>*]:min-w-0">
         <Reveal>
-          <ProjectCard project={first} index={0} locale={locale} featured />
+          <ProjectCard project={first} locale={locale} featured />
         </Reveal>
         <div className="grid gap-6 md:grid-cols-2 md:gap-8 [&>*]:min-w-0">
           {rest.map((project, i) => (
             <Reveal key={project.slug} delay={(i % 2) * 0.1} className="h-full">
-              <ProjectCard project={project} index={i + 1} locale={locale} featured={false} />
+              <ProjectCard project={project} locale={locale} featured={false} />
             </Reveal>
           ))}
         </div>

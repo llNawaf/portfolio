@@ -1,0 +1,11 @@
+# Upload source only; Vercel installs and builds remotely.
+node_modules
+.next
+out
+.env*
+!.env.example
+*.tsbuildinfo
+*.log
+.DS_Store
+AGENTS.md
+CLAUDE.md

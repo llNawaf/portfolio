@@ -1,51 +1,70 @@
-import { ArrowRight, FileText, MapPin } from "lucide-react";
+import { ArrowRight, CalendarCheck, FileText, GraduationCap, Landmark, MapPin, Server, ShieldCheck, SquareTerminal, Workflow } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { pick, profile, type Locale } from "@/content/site";
+import { pick, profile, type FactIcon, type HeroIcon, type Locale } from "@/content/site";
 import { HeroBackdrop } from "../hero-backdrop";
-import { BrandIcon } from "../icons";
 import { Reveal } from "../reveal";
 import { buttonPrimary, buttonSecondary, container } from "../ui";
 
+const focusIcons: Record<HeroIcon, typeof ShieldCheck> = {
+  shield: ShieldCheck,
+  workflow: Workflow,
+  server: Server,
+  terminal: SquareTerminal,
+};
+
+const factIcons: Record<FactIcon, typeof ShieldCheck> = {
+  university: Landmark,
+  degree: GraduationCap,
+  calendar: CalendarCheck,
+  location: MapPin,
+};
+
 export async function Hero({ locale }: { locale: Locale }) {
   const t = await getTranslations("ui");
-  const socials = [
-    { name: "github" as const, href: profile.links.github, label: "GitHub" },
-    { name: "linkedin" as const, href: profile.links.linkedin, label: "LinkedIn" },
-    { name: "gitlab" as const, href: profile.links.gitlab, label: "GitLab" },
-  ];
+  const [role, aim] = profile.title[locale];
 
   return (
-    <section id="top" className="relative isolate overflow-hidden pb-20 pt-36 md:pb-28 md:pt-48">
+    <section id="top" className="relative isolate overflow-hidden pb-20 pt-36 md:pb-28 md:pt-44">
       <HeroBackdrop />
-      <div className={`${container} grid gap-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,4.2fr)] lg:items-end lg:gap-20`}>
+      <div className={container}>
         <div>
           <Reveal>
-            <p className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-[13px] text-ink-soft backdrop-blur">
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full rounded-full bg-accent/50 motion-safe:animate-ping" />
-                <span className="relative inline-flex size-2 rounded-full bg-accent" />
-              </span>
-              {pick(profile.availability, locale)}
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.08}>
-            <h1 className="display mt-8 text-[clamp(3.4rem,9.5vw,7.4rem)] text-ink">{pick(profile.name, locale)}</h1>
+            <h1 className="display text-[clamp(2.9rem,7.6vw,6.4rem)] text-ink sm:whitespace-nowrap">{pick(profile.name, locale)}</h1>
             {locale === "ar" ? (
-              <p lang="en" dir="ltr" className="mt-1 text-end font-[family-name:var(--font-instrument)] text-2xl text-ink-faint">
+              <p lang="en" dir="ltr" className="mt-2 text-end text-xl font-semibold tracking-tight text-ink-faint">
                 {profile.name.en}
               </p>
             ) : null}
           </Reveal>
 
+          <Reveal delay={0.08}>
+            <p className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-1 text-[clamp(1.15rem,2.1vw,1.5rem)] font-semibold text-ink-soft">
+              <span>{role}</span>
+              <span aria-hidden className="hidden h-5 w-px bg-line-strong sm:block" />
+              <span className="sr-only">, </span>
+              <span>{aim}</span>
+            </p>
+          </Reveal>
+
           <Reveal delay={0.16}>
-            <p className="mt-6 text-lg font-medium text-ink md:text-xl">{pick(profile.title, locale)}</p>
-            <p className="mt-5 max-w-[38rem] text-[17px] leading-relaxed text-ink-soft text-pretty">{pick(profile.tagline, locale)}</p>
-            <p className="mt-4 max-w-[38rem] text-[15.5px] leading-relaxed text-ink-faint text-pretty">{pick(profile.intro, locale)}</p>
+            <ul className="mt-9 flex flex-wrap gap-2.5">
+              {profile.focus.map((f) => {
+                const Icon = focusIcons[f.icon];
+                return (
+                  <li
+                    key={pick(f.label, "en")}
+                    className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface/70 px-3.5 py-2 text-[14px] font-semibold text-ink backdrop-blur"
+                  >
+                    <Icon className="size-4 text-accent-text" strokeWidth={1.8} aria-hidden />
+                    {typeof f.label === "string" ? <bdi>{f.label}</bdi> : pick(f.label, locale)}
+                  </li>
+                );
+              })}
+            </ul>
           </Reveal>
 
           <Reveal delay={0.24}>
-            <div className="mt-10 flex flex-wrap items-center gap-3">
+            <div className="mt-11 flex flex-wrap items-center gap-3">
               <a href="#projects" className={`${buttonPrimary} group`}>
                 {t("viewProjects")}
                 <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
@@ -63,40 +82,24 @@ export async function Hero({ locale }: { locale: Locale }) {
           </Reveal>
         </div>
 
-        <Reveal delay={0.3}>
-          <aside className="rounded-[1.75rem] border border-line bg-surface/80 p-7 shadow-soft backdrop-blur-md md:p-8">
-            <div className="flex items-center justify-between gap-4">
-              <p className="eyebrow text-ink-faint">{t("atAGlance")}</p>
-              <p className="flex items-center gap-1.5 text-[13px] text-ink-faint">
-                <MapPin className="size-3.5" strokeWidth={1.6} />
-                {pick(profile.location, locale)}
-              </p>
-            </div>
-            <dl className="mt-6 divide-y divide-line">
-              {profile.glance.map((row) => (
-                <div key={row.label.en} className="py-4 first:pt-0">
-                  <dt className="text-[12.5px] text-ink-faint">{pick(row.label, locale)}</dt>
-                  <dd className="mt-1 text-[15px] leading-snug text-ink"><bdi>{pick(row.value, locale)}</bdi></dd>
+        <ul className="mt-16 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:mt-20 lg:grid-cols-4 lg:gap-4 [&>*]:min-w-0">
+          {profile.facts.map((fact, i) => {
+            const Icon = factIcons[fact.icon];
+            return (
+              <Reveal as="li" key={fact.label.en} delay={0.3 + i * 0.06} className="h-full">
+                <div className="flex h-full flex-col rounded-2xl border border-line bg-surface/75 p-4 backdrop-blur-md transition-[border-color,transform] duration-500 ease-out-soft hover:border-line-strong motion-safe:hover:-translate-y-0.5 sm:p-5">
+                  <span className="grid size-9 place-items-center rounded-xl bg-sage-soft text-sage">
+                    <Icon className="size-[18px]" strokeWidth={1.6} aria-hidden />
+                  </span>
+                  <p className="mt-4 text-[13px] font-medium text-ink-faint">{pick(fact.label, locale)}</p>
+                  <p className="mt-1 text-[15px] font-semibold leading-snug text-ink sm:text-[16px]">
+                    <bdi>{pick(fact.value, locale)}</bdi>
+                  </p>
                 </div>
-              ))}
-            </dl>
-            <div className="mt-6 flex items-center gap-2 border-t border-line pt-6">
-              {socials.map((s) => (
-                <a
-                  key={s.name}
-                  href={s.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={s.label}
-                  title={s.label}
-                  className="grid size-10 place-items-center rounded-full border border-line text-ink-soft transition-[color,border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-ink/40 hover:text-ink"
-                >
-                  <BrandIcon name={s.name} className="size-[17px]" />
-                </a>
-              ))}
-            </div>
-          </aside>
-        </Reveal>
+              </Reveal>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

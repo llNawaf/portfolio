@@ -8,8 +8,8 @@ import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { container } from "./ui";
 
-const links = ["about", "skills", "certifications", "projects", "contact"] as const;
-const watched = ["top", "about", "focus", "skills", "certifications", "projects", "experience", "education", "contact"];
+const links = ["about", "certifications", "projects", "skills", "contact"] as const;
+const watched = ["top", "about", "certifications", "projects", "skills", "contact"];
 
 function useActiveSection() {
   const [active, setActive] = useState("top");
@@ -110,8 +110,7 @@ export function Navbar({ name, monogram }: { name: string; monogram: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const isActive = (id: string) =>
-    active === id || (id === "about" && active === "focus") || (id === "projects" && (active === "experience" || active === "education"));
+  const isActive = (id: string) => active === id;
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 pt-3 md:pt-4">
@@ -123,7 +122,7 @@ export function Navbar({ name, monogram }: { name: string; monogram: string }) {
           }`}
         >
           <a href="#top" className="group flex items-center gap-3" onClick={() => setOpen(false)}>
-            <span className="grid size-8 place-items-center rounded-full bg-ink font-display text-[17px] text-bg transition-colors duration-300 group-hover:bg-accent">
+            <span className="grid size-8 place-items-center rounded-full bg-ink text-[15px] font-bold text-bg transition-colors duration-300 group-hover:bg-accent">
               {monogram}
             </span>
             <span className="hidden text-[15px] font-medium text-ink sm:block">{name}</span>

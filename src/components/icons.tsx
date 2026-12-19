@@ -1,9 +1,13 @@
-import { brandPaths } from "./brand-paths";
+import { logos, type LogoName } from "./logos";
 
-export function BrandIcon({ name, className }: { name: keyof typeof brandPaths; className?: string }) {
+/** A technology or platform mark, drawn in the current text colour. */
+export function BrandIcon({ name, className, style }: { name: LogoName; className?: string; style?: React.CSSProperties }) {
+  const logo = logos[name];
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
-      <path d={brandPaths[name]} />
+    <svg viewBox={logo.viewBox} aria-hidden="true" focusable="false" className={`overflow-hidden ${className ?? ""}`} style={style} fill="currentColor">
+      {logo.paths.map((d, i) => (
+        <path key={i} d={d} />
+      ))}
     </svg>
   );
 }

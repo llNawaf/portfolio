@@ -1,41 +1,55 @@
-# Nawaf Almatrafi — portfolio
+# Nawaf Almatrafi
 
-Bilingual (English and Arabic) single-page portfolio. Next.js 16, React 19, Tailwind CSS 4, Motion, next-intl and next-themes.
+Personal portfolio: IT student focused on Cloud Security and DevSecOps.
+
+**Live site:** https://nawafalmatrafi.vercel.app
+
+Single page in English and Arabic (right-to-left), with light and dark themes. It covers certifications, projects and skills.
+
+## Stack
+
+Next.js 16 (App Router, static output) · React 19 · TypeScript · Tailwind CSS 4 · next-intl · next-themes · Motion. Hosted on Vercel.
+
+## Run locally
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000 → redirects to /en
+npm run dev        # http://localhost:3000 (redirects to /en)
+npm run lint       # type check
 npm run build && npm start
 ```
 
 ## Editing content
 
+All text lives in `src/content/site.ts`. Each field has an `en` and an `ar` value, and a plain string is used for both (product names, for example).
+
 | What | Where |
 | --- | --- |
-| Name, intro, links, email, résumé link | `src/content/site.ts` → `profile` |
-| Section headings | `src/content/site.ts` → `sections` |
-| Skills, certifications, projects, experience, education | `src/content/site.ts` |
-| Buttons and menu words | `messages/en.json`, `messages/ar.json` |
+| Name, headline, focus areas, hero cards, links | `profile` in `src/content/site.ts` |
+| About, skills, certifications, projects | `src/content/site.ts` |
+| Buttons and menu labels | `messages/en.json`, `messages/ar.json` |
 | Project screenshots | `src/assets/projects/` |
+| Certificate images | `src/assets/certificates/` |
+| Technology logos | `src/components/logos.ts` |
 | Colours and fonts | `src/app/globals.css`, `src/app/[locale]/layout.tsx` |
 
-Every text field has an `en` and an `ar` value. A plain string is used for both (product names, for example).
-
-- To show the résumé button, put the PDF in `public/` and set `profile.resumeUrl`.
-- `learning` in `site.ts` holds courses and learning paths; the section appears once it has entries.
-- Reorder `projects` to change the order on the page. The first one is shown large.
+- Projects appear in the order of the `projects` array, and the first one is shown large.
+- Before adding a certificate image, remove candidate IDs, verification codes and QR codes.
+- To show a résumé button, put the PDF in `public/` and set `profile.resumeUrl`.
 
 ## Structure
 
 ```
-src/app/[locale]/       layout (fonts, metadata, theme) and the page
-src/components/sections one file per section
-src/components/devices  laptop, phone, terminal and pipeline mock-ups
-src/proxy.ts            locale detection and redirect
+src/app/[locale]/        layout (fonts, metadata, theme), page, social preview images
+src/components/sections  one file per section
+src/components/devices   laptop, phone, terminal and pipeline mock-ups
+src/proxy.ts             locale detection and redirect
 ```
 
-Light mode is the default. Motion respects the visitor's reduced-motion setting.
+## Deployment
 
-## Deploying
+Vercel builds `main` on every push. The site address used for canonical links and the sitemap comes from Vercel's production domain, or from `NEXT_PUBLIC_SITE_URL` if set.
 
-Set `NEXT_PUBLIC_SITE_URL` to the public address (used for canonical links, `hreflang` and the sitemap). Vercel works with no other configuration.
+## Credits
+
+Technology logos come from [Simple Icons](https://simpleicons.org) (CC0 1.0) and [Devicon](https://devicon.dev) (MIT, for the AWS and Oracle marks). The marks are trademarks of their owners and are used only to name the technologies. The fonts are Plus Jakarta Sans and IBM Plex Sans Arabic (SIL Open Font License), served through `next/font`.

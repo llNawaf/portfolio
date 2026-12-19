@@ -25,15 +25,14 @@ export async function Contact({ locale }: { locale: Locale }) {
             <div aria-hidden className="pointer-events-none absolute -bottom-24 start-[-2rem] size-[18rem] rounded-full border border-alabaster/[0.06]" />
 
             <div className="relative max-w-3xl">
-              <p className="flex items-center gap-3 text-alabaster/55">
-                <span className="eyebrow text-[#e7a17c]">08</span>
-                <span aria-hidden className="h-px w-8 bg-alabaster/25" />
-                <span className="eyebrow">{pick(s.eyebrow, locale)}</span>
+              <p aria-hidden className="flex items-center gap-3">
+                <span className="num text-[#e7a17c]">05</span>
+                <span className="h-0.5 w-10 rounded-full bg-[#e7a17c]/70" />
               </p>
-              <h2 id="contact-title" className="display mt-6 text-[clamp(3rem,8vw,6rem)]">
+              <h2 id="contact-title" className="display mt-6 text-[clamp(2.6rem,7vw,5rem)]">
                 {pick(s.title, locale)}
               </h2>
-              <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-alabaster/75 text-pretty">{pick(s.lead, locale)}</p>
+              <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-alabaster/80 text-pretty">{pick(s.lead, locale)}</p>
 
               <div className="mt-12 flex flex-wrap items-center gap-3">
                 <a
@@ -58,11 +57,12 @@ export async function Contact({ locale }: { locale: Locale }) {
                       href={l.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="group inline-flex items-center gap-2.5 rounded-full border border-alabaster/20 px-4 py-2.5 text-[14px] text-alabaster/85 transition-colors duration-300 hover:border-alabaster hover:bg-alabaster hover:text-pine"
+                      aria-label={`${l.label} (${t("newTab")})`}
+                      className="group inline-flex items-center gap-2.5 rounded-full border border-alabaster/25 px-4 py-2.5 text-[14px] font-medium text-alabaster/90 transition-colors duration-300 hover:border-alabaster hover:bg-alabaster hover:text-pine"
                     >
-                      <BrandIcon name={l.name} className="size-4" />
+                      <BrandIcon name={l.name} className="size-[18px]" />
                       {l.label}
-                      <ArrowUpRight className="size-3.5 opacity-60 rtl:-scale-x-100" />
+                      <ArrowUpRight className="size-3.5 opacity-60 rtl:-scale-x-100" aria-hidden />
                     </a>
                   </li>
                 ))}
