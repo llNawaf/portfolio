@@ -1,0 +1,32 @@
+{
+  "nav": { "home": "Home", "about": "About", "skills": "Skills", "certifications": "Certifications", "projects": "Projects", "contact": "Contact" },
+  "ui": {
+    "skip": "Skip to content",
+    "viewProjects": "View projects",
+    "getInTouch": "Get in touch",
+    "viewResume": "View résumé",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "toggleTheme": "Switch to {mode} mode",
+    "light": "light",
+    "dark": "dark",
+    "otherLanguage": "العربية",
+    "switchLanguage": "اقرأ الصفحة بالعربية",
+    "atAGlance": "At a glance",
+    "keyOutcome": "Key outcome",
+    "viewOnGithub": "View on GitHub",
+    "privateRepo": "Repository private for now",
+    "illustration": "Illustration",
+    "certified": "Certified",
+    "viewCredential": "View credential",
+    "learningTitle": "Learning journey",
+    "completed": "Completed learning",
+    "inProgress": "In progress",
+    "email": "Email",
+    "copy": "Copy email address",
+    "copied": "Copied",
+    "backToTop": "Back to top",
+    "builtWith": "Built with Next.js and Tailwind CSS."
+  }
+}
