@@ -30,8 +30,9 @@
     "builtWith": "Built with Next.js and Tailwind CSS.",
     "viewCertificate": "View certificate",
     "close": "Close",
-    "verifyCredential": "Verify credential",
+    "verifyCredential": "Verify Credential",
     "verifyOnRequest": "Verification available on request",
-    "newTab": "opens in a new tab"
+    "newTab": "opens in a new tab",
+    "badgeEarned": "Badge earned"
   }
 }

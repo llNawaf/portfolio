@@ -44,14 +44,19 @@ export async function Certifications({ locale }: { locale: Locale }) {
     <Section id="certifications" index="02" title={pick(sections.certifications.title, locale)} className="bg-bg-soft/60">
       <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         {certifications.map((cert, i) => (
-          <Reveal key={cert.issuer} delay={i * 0.1} className="h-full">
+          <Reveal
+            key={cert.issuer}
+            delay={i * 0.1}
+            // An odd last card sits centred under the others.
+            className={`h-full ${i === certifications.length - 1 && i % 2 === 0 ? "lg:col-span-2 lg:mx-auto lg:w-[calc(50%-0.75rem)]" : ""}`}
+          >
             <article className="group sheen h-full rounded-[2rem] border border-line bg-surface p-2 shadow-soft transition-[transform,box-shadow] duration-700 ease-out-soft hover:shadow-lifted motion-safe:hover:-translate-y-1">
               <div className="flex h-full flex-col rounded-[1.6rem] border border-line bg-[radial-gradient(120%_90%_at_100%_0%,var(--accent-soft),transparent_55%)] p-5 rtl:bg-[radial-gradient(120%_90%_at_0%_0%,var(--accent-soft),transparent_55%)] sm:p-7 md:p-9">
                 <div className="flex items-start justify-between gap-6">
                   <Seal cert={cert} id={`seal-${i}`} />
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1.5 text-[13px] font-semibold text-sage">
                     <BadgeCheck className="size-4" strokeWidth={1.8} aria-hidden />
-                    {t("certified")}
+                    {t(cert.kind === "badge" ? "badgeEarned" : "certified")}
                   </span>
                 </div>
 
@@ -85,7 +90,8 @@ export async function Certifications({ locale }: { locale: Locale }) {
                     <a
                       href={cert.credentialUrl}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
+                      aria-label={`${t("verifyCredential")}: ${cert.name} (${t("newTab")})`}
                       className="group/link inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-[14px] font-semibold text-ink transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-bg"
                     >
                       {t("verifyCredential")}

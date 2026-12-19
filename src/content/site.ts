@@ -6,6 +6,7 @@
 import type { StaticImageData } from "next/image";
 import comptiaCertificate from "@/assets/certificates/comptia-security-plus.png";
 import oracleCertificate from "@/assets/certificates/oracle-oci-foundations.jpg";
+import ibmCertificate from "@/assets/certificates/ibm-lifelong-professional-skills.jpg";
 import hmsPatients from "@/assets/projects/hms-patients.png";
 import ivWard from "@/assets/projects/iv-ward.png";
 import jurahHealth from "@/assets/projects/jurah-health.png";
@@ -206,6 +207,8 @@ export type Certification = {
   details: { label: Text; value: MaybeText }[];
   /** Public verification page, if one exists. */
   credentialUrl?: string;
+  /** "badge" shows "Badge earned" instead of "Certified". */
+  kind?: "certification" | "badge";
 };
 
 export const certifications: Certification[] = [
@@ -221,6 +224,7 @@ export const certifications: Certification[] = [
       { label: { en: "Issued", ar: "تاريخ الإصدار" }, value: { en: "September 19, 2026", ar: "19 سبتمبر 2026" } },
       { label: { en: "Expires", ar: "تاريخ الانتهاء" }, value: { en: "September 19, 2029", ar: "19 سبتمبر 2029" } },
     ],
+    credentialUrl: "https://www.credly.com/badges/b4bd10be-9465-44de-8034-2cf00cbf4daa/public_url",
   },
   {
     name: "Oracle Cloud Infrastructure Certified Foundations Associate",
@@ -241,6 +245,23 @@ export const certifications: Certification[] = [
     ],
     credentialUrl:
       "https://catalog-education.oracle.com/ords/certview/sharebadge?id=9be57afd92ff9dca10a01ee25c1ed4a925c286ed080d8f89f09b1edc1f0070c5",
+  },
+  {
+    name: "Lifelong Professional Skills",
+    issuer: "IBM SkillsBuild",
+    kind: "badge",
+    image: ibmCertificate,
+    imageAlt: {
+      en: "IBM SkillsBuild Lifelong Professional Skills certificate",
+      ar: "شهادة IBM SkillsBuild Lifelong Professional Skills",
+    },
+    seal: "IBM",
+    ring: "IBM · SKILLSBUILD · DIGITAL BADGE · ",
+    details: [
+      { label: { en: "Issued", ar: "تاريخ الإصدار" }, value: { en: "December 19, 2026", ar: "19 ديسمبر 2026" } },
+      { label: { en: "Level", ar: "المستوى" }, value: { en: "Foundational", ar: "تأسيسي" } },
+    ],
+    credentialUrl: "https://www.credly.com/badges/d0b05456-9946-4b37-88d5-29d1cdb54919/public_url",
   },
 ];
 
