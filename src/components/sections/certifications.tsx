@@ -1,4 +1,5 @@
-import { ArrowUpRight, BadgeCheck, LockKeyhole } from "lucide-react";
+import { BadgeCheck, LockKeyhole } from "lucide-react";
+import { SwapArrow } from "../arrow";
 import { getTranslations } from "next-intl/server";
 import { certifications, pick, sections, type Certification, type Locale } from "@/content/site";
 import { CertificateViewer } from "../certificate-viewer";
@@ -46,7 +47,8 @@ export async function Certifications({ locale }: { locale: Locale }) {
         {certifications.map((cert, i) => (
           <Reveal
             key={cert.issuer}
-            delay={i * 0.1}
+            variant="scale"
+            delay={(i % 2) * 0.12}
             // An odd last card sits centred under the others.
             className={`h-full ${i === certifications.length - 1 && i % 2 === 0 ? "lg:col-span-2 lg:mx-auto lg:w-[calc(50%-0.75rem)]" : ""}`}
           >
@@ -92,10 +94,10 @@ export async function Certifications({ locale }: { locale: Locale }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${t("verifyCredential")}: ${cert.name} (${t("newTab")})`}
-                      className="group/link inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-[14px] font-semibold text-ink transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-bg"
+                      className="fill-btn inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-[14px] font-semibold text-ink transition-[color,border-color,transform] duration-500 ease-out-soft hover:border-ink hover:text-bg active:scale-[0.97]"
                     >
                       {t("verifyCredential")}
-                      <ArrowUpRight className="size-4 transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 rtl:-scale-x-100" />
+                      <SwapArrow />
                     </a>
                   ) : (
                     <p className="inline-flex items-center gap-2 py-2.5 text-[14px] text-ink-faint">

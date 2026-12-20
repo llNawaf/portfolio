@@ -27,12 +27,23 @@
     "copy": "Copy email address",
     "copied": "Copied",
     "backToTop": "Back to top",
-    "builtWith": "Built with Next.js and Tailwind CSS.",
     "viewCertificate": "View certificate",
     "close": "Close",
     "verifyCredential": "Verify Credential",
     "verifyOnRequest": "Verification available on request",
     "newTab": "opens in a new tab",
-    "badgeEarned": "Badge earned"
+    "badgeEarned": "Badge earned",
+    "ctEvents": "Classify events",
+    "ctEvaluation": "Evaluation",
+    "ctValidation": "Validation",
+    "ctTest": "Official test",
+    "ctDev": "dev events",
+    "ctTestSet": "test events, run once",
+    "ctNote": "Attack-related class. Chosen on development data, frozen, then tested once.",
+    "footerNav": "Footer",
+    "rights": "All rights reserved.",
+    "scrollProgress": "Reading progress",
+    "playPreview": "Play preview",
+    "stopPreview": "Stop preview"
   }
 }

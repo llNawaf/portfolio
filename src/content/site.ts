@@ -7,11 +7,11 @@ import type { StaticImageData } from "next/image";
 import comptiaCertificate from "@/assets/certificates/comptia-security-plus.png";
 import oracleCertificate from "@/assets/certificates/oracle-oci-foundations.jpg";
 import ibmCertificate from "@/assets/certificates/ibm-lifelong-professional-skills.jpg";
-import hmsPatients from "@/assets/projects/hms-patients.png";
-import ivWard from "@/assets/projects/iv-ward.png";
+import hmsPoster from "@/assets/previews/hms.jpg";
+import ivPoster from "@/assets/previews/iv.jpg";
+import jurahArPoster from "@/assets/previews/jurah-ar.jpg";
+import jurahEnPoster from "@/assets/previews/jurah-en.jpg";
 import jurahHealth from "@/assets/projects/jurah-health.png";
-import jurahHomeAr from "@/assets/projects/jurah-home-ar.png";
-import jurahHomeEn from "@/assets/projects/jurah-home-en.png";
 import type { LogoName } from "@/components/logos";
 
 export type Locale = "en" | "ar";
@@ -269,9 +269,15 @@ export const certifications: Certification[] = [
 /* Projects                                                            */
 /* ------------------------------------------------------------------ */
 
+/**
+ * A screen recording of the running project: /public/previews/<src>.webm and .mp4,
+ * with its first frame as the still image (shown before playback and with reduced motion).
+ */
+export type Preview = { src: string; poster: StaticImageData };
+
 export type ProjectVisual =
-  | { kind: "phones"; images: Record<Locale, StaticImageData[]>; alt: Text }
-  | { kind: "laptop"; image: StaticImageData; alt: Text; badge?: Text; overlay?: "pipeline" | "hardware" }
+  | { kind: "phones"; video: Record<Locale, Preview>; back: StaticImageData; alt: Text }
+  | { kind: "laptop"; video: Preview; alt: Text; overlay?: "pipeline" | "hardware" }
   | { kind: "terminal" }
   | { kind: "events" };
 
@@ -281,6 +287,8 @@ export type Project = {
   /** A short line above the title: team or attribution. */
   meta: Text;
   description: Text;
+  /** A discreet line under the description, e.g. what the preview recording shows. */
+  note?: Text;
   tags: string[];
   github?: string;
   visual: ProjectVisual;
@@ -299,8 +307,12 @@ export const projects: Project[] = [
     github: "https://github.com/llNawaf/hospital-management-devsecops-lab",
     visual: {
       kind: "laptop",
-      image: hmsPatients,
-      alt: { en: "Patients page of the deployed hospital app, synthetic data", ar: "صفحة المرضى في التطبيق المنشور ببيانات وهمية" },
+      // Recorded on the local Docker stack with synthetic data: dashboard, patients, appointments, beds.
+      video: { src: "hms", poster: hmsPoster },
+      alt: {
+        en: "Recording of the deployed hospital app with synthetic data: dashboard, patients, appointments and beds",
+        ar: "تسجيل للتطبيق المنشور ببيانات وهمية: لوحة التحكم والمرضى والمواعيد والأسرّة",
+      },
       overlay: "pipeline",
     },
   },
@@ -316,8 +328,13 @@ export const projects: Project[] = [
     github: "https://github.com/llNawaf/JurahProject",
     visual: {
       kind: "phones",
-      images: { en: [jurahHomeEn, jurahHealth], ar: [jurahHomeAr, jurahHealth] },
-      alt: { en: "Jurah patient screens with demo data", ar: "شاشات المريض في تطبيق جرعة ببيانات تجريبية" },
+      // Recorded from the app's web build on a local Supabase stack with demo data.
+      video: { en: { src: "jurah-en", poster: jurahEnPoster }, ar: { src: "jurah-ar", poster: jurahArPoster } },
+      back: jurahHealth,
+      alt: {
+        en: "Recording of the Jurah patient app with demo data: today's doses, health, weekly report and appointments",
+        ar: "تسجيل لتطبيق جرعة ببيانات تجريبية: جرعات اليوم والصحة والتقرير الأسبوعي والمواعيد",
+      },
     },
   },
   {
@@ -352,28 +369,55 @@ export const projects: Project[] = [
       en: "An IoT prototype with a four-bed monitoring dashboard: one bed reads a real ESP32 weight sensor and drip sensor, three are simulated, and a disconnected sensor is flagged instead of being reported as zero.",
       ar: "نموذج أولي لإنترنت الأشياء بلوحة مراقبة لأربعة أسرّة: سرير يقرأ حساس وزن حقيقيًا متصلًا بـ ESP32 وحساس قطرات، وثلاثة أسرّة محاكاة، ويُعلَّم الحساس المفصول بدل أن تُعرض قراءته صفرًا.",
     },
+    note: {
+      en: "The preview recording uses simulated data.",
+      ar: "يستخدم تسجيل المعاينة بيانات محاكاة.",
+    },
     tags: ["ESP32", "HX711", "Arduino", "FastAPI", "React"],
     visual: {
       kind: "laptop",
-      image: ivWard,
-      alt: { en: "Ward dashboard in simulation mode", ar: "لوحة الأسرّة في وضع المحاكاة" },
-      badge: { en: "Simulation mode", ar: "وضع المحاكاة" },
+      // Recorded in simulation mode at the simulator's own drain speed setting: Bed 04 drains into
+      // Low fluid, Bed 02 is opened while Flow stopped and resumed with the app's own control.
+      video: { src: "iv", poster: ivPoster },
+      alt: {
+        en: "Recording of the ward dashboard in simulation mode: bags draining, a bed turning Low fluid, and a stopped bed resumed from its detail page",
+        ar: "تسجيل للوحة الأسرّة في وضع المحاكاة: مستويات الأكياس تنخفض، وسرير يتحوّل إلى انخفاض السائل، وسرير متوقف يُستأنف من صفحته",
+      },
       overlay: "hardware",
     },
   },
 ];
 
-/** Shown in the Node.js lab card. Taken from the project's README. */
-export const terminalLines: { kind: "cmd" | "out" | "ok" | "warn"; text: string }[] = [
+/**
+ * Replayed in the Node.js lab card. Commands and output were captured from a real run of the
+ * lab's compose stack on 2026-12-19 (long JSON shortened with "…").
+ */
+export const terminalSession: { kind: "cmd" | "out" | "ok" | "warn"; text: string }[] = [
+  { kind: "cmd", text: "docker compose up -d --build --wait" },
+  { kind: "ok", text: " Container nodejs-portfolio-db-1     Healthy" },
+  { kind: "ok", text: " Container nodejs-portfolio-app-1    Healthy" },
+  { kind: "ok", text: " Container nodejs-portfolio-nginx-1  Healthy" },
+  { kind: "cmd", text: "curl -s localhost:8082/deploy-check" },
+  { kind: "out", text: '{"message":"Node.js automatic deployment successful"}' },
   { kind: "cmd", text: "curl -i localhost:8082/health" },
   { kind: "ok", text: "HTTP/1.1 200 OK" },
   { kind: "out", text: '{"status":"ok","database":"up"}' },
+  { kind: "cmd", text: 'curl -s -X POST localhost:8082/api/tutorials -H \'content-type: application/json\' -d \'{"title":"CI/CD lab",…}\'' },
+  { kind: "out", text: '{"id":3,"title":"CI/CD lab","description":"deployed with Docker","published":false,…}' },
   { kind: "cmd", text: "docker compose stop db" },
   { kind: "cmd", text: "curl -i localhost:8082/health" },
   { kind: "warn", text: "HTTP/1.1 503 Service Unavailable" },
   { kind: "out", text: '{"status":"error","database":"down"}' },
+  { kind: "cmd", text: "docker compose start db" },
   { kind: "cmd", text: "docker compose --profile test run --rm test" },
-  { kind: "ok", text: "# pass 6   # fail 0" },
+  { kind: "ok", text: "# tests 6   # pass 6   # fail 0" },
+];
+
+/** Shown on the hospital lab card: `docker compose ps` from the same local run as the recording. */
+export const hmsContainers = [
+  { service: "app", status: "Up" },
+  { service: "db", status: "Up (healthy)" },
+  { service: "nginx", status: "Up" },
 ];
 
 /** Shown in the hospital lab card: the stages in .gitlab-ci.yml. */
@@ -391,3 +435,15 @@ export const sampleEvents = [
   { event: "DeleteObject", source: "s3", identity: "IAMUser", label: "attack" },
   { event: "AssumeRole", source: "sts", identity: "AWSService", label: "normal" },
 ] as const;
+
+/** CloudTrail card, evaluation view. Figures from the project README (attack-related class). */
+export const cloudtrailEvaluation = {
+  development: 4216,
+  test: 24087,
+  model: "Balanced logistic regression, C=1",
+  metrics: [
+    { name: { en: "Precision", ar: "الدقة" }, validation: 93.46, test: 35.73 },
+    { name: { en: "Recall", ar: "الاسترجاع" }, validation: 92.59, test: 26.77 },
+    { name: { en: "F1", ar: "F1" }, validation: 93.02, test: 30.61 },
+  ],
+};

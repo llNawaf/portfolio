@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/google";
+import { Alexandria, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -9,18 +9,28 @@ import { routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/site-url";
 import "../globals.css";
 
-// Both families are downloaded at build time and served from this site.
+// All families are downloaded at build time and served from this site (SIL Open Font License).
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-jakarta",
   display: "swap",
 });
-const plexArabic = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plex-arabic",
+// English headings only, so it is not loaded on the Arabic page.
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-playfair",
   display: "swap",
+});
+// Arabic: Alexandria (SIL Open Font License), with its own Latin for mixed text.
+const alexandria = Alexandria({
+  subsets: ["arabic", "latin"],
+  variable: "--font-alexandria",
+  display: "swap",
+  // The layout is shared by both locales, so a preload here would make the English page
+  // download Arabic files it never uses.
+  preload: false,
 });
 
 
@@ -63,7 +73,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   setRequestLocale(locale);
 
   const fonts = [jakarta.variable];
-  if (locale === "ar") fonts.push(plexArabic.variable);
+  fonts.push(locale === "ar" ? alexandria.variable : playfair.variable);
 
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={fonts.join(" ")} suppressHydrationWarning>

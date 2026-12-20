@@ -27,12 +27,23 @@
     "copy": "انسخ عنوان البريد",
     "copied": "تم النسخ",
     "backToTop": "العودة إلى الأعلى",
-    "builtWith": "صُمّم بـ Next.js وTailwind CSS.",
     "viewCertificate": "عرض الشهادة",
     "close": "إغلاق",
     "verifyCredential": "التحقق من الشهادة",
     "verifyOnRequest": "التحقق متاح عند الطلب",
     "newTab": "يفتح في علامة تبويب جديدة",
-    "badgeEarned": "شارة مكتسبة"
+    "badgeEarned": "شارة مكتسبة",
+    "ctEvents": "تصنيف الأحداث",
+    "ctEvaluation": "التقييم",
+    "ctValidation": "التحقق",
+    "ctTest": "الاختبار الرسمي",
+    "ctDev": "dev events",
+    "ctTestSet": "test events, run once",
+    "ctNote": "لفئة الأحداث المرتبطة بالهجمات. اختير النموذج على بيانات التطوير وثُبّت ثم اختُبر مرة واحدة.",
+    "footerNav": "تذييل الصفحة",
+    "rights": "جميع الحقوق محفوظة.",
+    "scrollProgress": "تقدّم القراءة",
+    "playPreview": "تشغيل المعاينة",
+    "stopPreview": "إيقاف المعاينة"
   }
 }

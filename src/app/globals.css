@@ -24,9 +24,13 @@
   --device-base-from: #e1dbd0;
   --device-base-to: #bdb5a8;
 
-  /* One family per language: Plus Jakarta Sans (Latin), IBM Plex Sans Arabic (Arabic). */
+  /* Text: Plus Jakarta Sans (Latin), IBM Plex Sans Arabic (Arabic).
+     Headings in English: Playfair Display (name, section titles, project and certificate titles). */
   --body-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --display-family: var(--body-family);
+  --display-family: var(--font-playfair), "Iowan Old Style", Georgia, serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Focus ring: terracotta, lighter on the pine surfaces. */
+  --focus: var(--accent);
   /* Device mock-ups only; no web font is loaded for it. */
   --mono-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
@@ -55,8 +59,32 @@
   color-scheme: dark;
 }
 
+/* Arabic typeface: Alexandria. Playfair has no Arabic, so Arabic headings use the text family
+   in a heavier weight. Alexandria runs large, hence the smaller paragraph size. */
 html[lang="ar"] {
-  --body-family: var(--font-plex-arabic), var(--font-jakarta), sans-serif;
+  --ar-font: var(--font-alexandria);
+  --ar-body-lh: 1.8;
+  --ar-para-size: 1rem; /* Alexandria is large on the body: 16px reads like 18px elsewhere */
+  --ar-display-weight: 600;
+  --ar-display-lh: 1.36;
+  --ar-hero-weight: 700;
+  --ar-hero-size: clamp(2.75rem, 6.6vw, 5.6rem);
+  --ar-hero-lh: 1.3;
+  --body-family: var(--ar-font), var(--font-jakarta), sans-serif;
+  --display-family: var(--body-family);
+}
+
+/* Styles for the parts of a project card while its preview plays (hover, or the play button). */
+@custom-variant previewing (:where([data-preview="on"]) &);
+
+/* The play button. On touchscreens (and with reduced motion) it is the way to start a preview.
+   On a mouse device it doubles as a hint at rest and steps aside once hover has started it. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-preview="on"] .preview-toggle:not(:focus-visible) {
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+  }
 }
 
 @theme inline {
@@ -106,16 +134,20 @@ html[lang="ar"] {
     -moz-osx-font-smoothing: grayscale;
   }
   html[lang="ar"] body {
-    line-height: 1.75;
+    line-height: var(--ar-body-lh);
   }
   ::selection {
     background: var(--accent);
     color: var(--bg);
   }
+  /* The outline follows each element's own corner radius. */
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus);
     outline-offset: 3px;
-    border-radius: 6px;
+    transition: outline-offset 0.2s var(--ease);
+  }
+  .on-pine {
+    --focus: #e7a17c;
   }
 }
 
@@ -143,17 +175,144 @@ html[lang="ar"] .label {
   color: var(--accent-text);
 }
 
-/* Headings: the same family as the text, in a heavy weight. */
+/* Headings. English: Playfair Display at 600, lightly tightened. Arabic: Plex Arabic at 700. */
 .display {
   font-family: var(--display-family);
-  font-weight: 700;
-  letter-spacing: -0.032em;
-  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.08;
+  font-kerning: normal;
+  font-feature-settings: "kern", "liga", "lnum";
 }
 html[lang="ar"] .display {
-  font-weight: 700;
+  font-weight: var(--ar-display-weight);
   letter-spacing: 0;
-  line-height: 1.32;
+  line-height: var(--ar-display-lh);
+}
+
+/* Hero name: one line from small tablets up, natural wrapping on phones. */
+.hero-name {
+  font-size: clamp(3rem, 8.2vw, 6.9rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+html[lang="ar"] .hero-name {
+  font-size: var(--ar-hero-size);
+  font-weight: var(--ar-hero-weight);
+  line-height: var(--ar-hero-lh);
+}
+/* Running text in Arabic: size and leading follow the chosen typeface. */
+html[lang="ar"] .ar-para {
+  font-size: var(--ar-para-size);
+  line-height: var(--ar-body-lh);
+}
+
+/* ---- Hero entrance (CSS only, so it runs before JavaScript loads) ---- */
+.mask-line {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* room for descenders and Arabic marks inside the mask */
+  padding: 0.04em 0.02em 0.12em;
+  margin: -0.04em -0.02em -0.12em;
+}
+/* Arabic marks reach much lower (the dots of a final yeh in Alexandria sit near 0.4em). */
+html[lang="ar"] .mask-line {
+  padding: 0.1em 0.04em 0.45em;
+  margin: -0.1em -0.04em -0.45em;
+}
+.enter-word {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .enter-word {
+    animation: word-rise 1.05s var(--ease) both;
+    animation-delay: var(--d, 0s);
+  }
+  .enter {
+    animation: enter-up 0.85s var(--ease) both;
+    animation-delay: var(--d, 0s);
+  }
+}
+@keyframes word-rise {
+  from {
+    transform: translateY(108%);
+  }
+}
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---- Arrows that leave and come back on hover ---- */
+.arrow-swap > * {
+  grid-area: 1 / 1;
+  transition: transform 0.45s var(--ease);
+}
+.arrow-out .arrow-b {
+  transform: translate(-115%, 115%);
+}
+.arrow-forward .arrow-b {
+  transform: translateX(-115%);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(a, button):hover > .arrow-swap .arrow-a,
+  :is(a, button):hover > * > .arrow-swap .arrow-a,
+  :is(a, button):hover > * > * > .arrow-swap .arrow-a {
+    transform: translate(115%, -115%);
+  }
+  :is(a, button):hover > .arrow-forward .arrow-a,
+  :is(a, button):hover > * > .arrow-forward .arrow-a {
+    transform: translateX(115%);
+  }
+  :is(a, button):hover > .arrow-swap .arrow-b,
+  :is(a, button):hover > * > .arrow-swap .arrow-b,
+  :is(a, button):hover > * > * > .arrow-swap .arrow-b {
+    transform: none;
+    transition-delay: 0.06s;
+  }
+}
+
+/* ---- Buttons that fill from the start edge on hover ---- */
+.fill-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.fill-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.5s var(--ease);
+}
+[dir="rtl"] .fill-btn::before {
+  transform-origin: right center;
+}
+.fill-btn:hover::before {
+  transform: scaleX(1);
+}
+
+/* ---- Page-level motion ---- */
+/* Fades the page out briefly before switching language. */
+html.leaving main,
+html.leaving footer {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.2s ease-out,
+    transform 0.2s ease-out;
 }
 
 /* Paper grain for the large surfaces. */
@@ -198,11 +357,11 @@ html[lang="ar"] .display {
     0 40px 70px -30px rgb(0 0 0 / 0.75);
 }
 
-/* Theme switch: a slow cross-fade where the browser supports view transitions. */
+/* Theme switch: the new theme opens as a circle from the toggle (navbar.tsx drives the clip-path). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.5s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* A light sweep across certificate cards on hover. */
@@ -239,22 +398,35 @@ html[lang="ar"] .display {
   }
 }
 
-/* Certificate viewer. */
+/* Certificate viewer: opens from the thumbnail's position (--from-x/--from-y/--from-s, set in
+   certificate-viewer.tsx) and closes back the same way. */
 .cert-dialog {
   color: var(--ink);
 }
 @media (prefers-reduced-motion: no-preference) {
   .cert-dialog[open] {
-    animation: cert-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: cert-in 0.55s var(--ease);
   }
   .cert-dialog[open]::backdrop {
-    animation: cert-fade 0.35s ease-out;
+    animation: cert-fade 0.4s ease-out;
+  }
+  .cert-dialog[data-closing] {
+    animation: cert-out 0.32s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+  }
+  .cert-dialog[data-closing]::backdrop {
+    animation: cert-fade 0.32s ease-in reverse forwards;
   }
 }
 @keyframes cert-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.97);
+    transform: translate(var(--from-x, 0), var(--from-y, 16px)) scale(var(--from-s, 0.96));
+  }
+}
+@keyframes cert-out {
+  to {
+    opacity: 0;
+    transform: translate(var(--from-x, 0), var(--from-y, 16px)) scale(var(--from-s, 0.96));
   }
 }
 @keyframes cert-fade {

@@ -1,5 +1,5 @@
 import { container } from "./ui";
-import { Reveal } from "./reveal";
+import { HeadingReveal } from "./heading-reveal";
 
 type Props = {
   id: string;
@@ -12,17 +12,7 @@ type Props = {
 };
 
 export function SectionHeading({ id, index, title }: Pick<Props, "id" | "index" | "title">) {
-  return (
-    <Reveal>
-      <p aria-hidden className="flex items-center gap-3">
-        <span className="num">{index}</span>
-        <span className="h-0.5 w-10 rounded-full bg-accent/70" />
-      </p>
-      <h2 id={`${id}-title`} className="display mt-5 max-w-3xl text-[clamp(2.1rem,4.4vw,3.4rem)] text-ink text-balance">
-        {title}
-      </h2>
-    </Reveal>
-  );
+  return <HeadingReveal id={id} index={index} title={title} />;
 }
 
 export function Section({ id, index, title, layout = "stacked", className = "", children }: Props) {

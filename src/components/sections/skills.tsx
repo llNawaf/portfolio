@@ -2,7 +2,7 @@ import { Activity, FileCode, KeyRound, Network, ScanSearch, Users } from "lucide
 import { pick, sections, skillGroups, softSkills, type Locale, type Skill, type SkillGlyph } from "@/content/site";
 import { BrandIcon } from "../icons";
 import { logos } from "../logos";
-import { Reveal } from "../reveal";
+import { Reveal, StaggerItem, StaggerList } from "../reveal";
 import { Section } from "../section";
 
 const glyphs: Record<SkillGlyph, typeof Network> = {
@@ -48,15 +48,15 @@ function SkillChip({ skill, locale }: { skill: Skill; locale: Locale }) {
     icon = <Glyph className="size-[17px] shrink-0 text-sage" strokeWidth={1.6} aria-hidden />;
   }
 
+  // The entrance animates the list item; the hover lift is on the inner chip so the two never fight.
   return (
-    <li
-      style={style}
-      className="group/chip inline-flex items-center gap-2 rounded-xl border border-line bg-bg px-3 py-2 text-[14px] font-medium text-ink transition-[border-color,transform] duration-300 ease-out-soft hover:border-line-strong motion-safe:hover:-translate-y-0.5"
-    >
-      {icon}
-      {/* Product names are isolated so their punctuation stays in place inside Arabic text. */}
-      {typeof skill.label === "string" ? <bdi>{label}</bdi> : label}
-    </li>
+    <StaggerItem style={style}>
+      <span className="group/chip inline-flex items-center gap-2 rounded-xl border border-line bg-bg px-3 py-2 text-[14px] font-medium text-ink transition-[border-color,transform,box-shadow] duration-300 ease-out-soft hover:border-line-strong hover:shadow-soft motion-safe:hover:-translate-y-0.5">
+        {icon}
+        {/* Product names are isolated so their punctuation stays in place inside Arabic text. */}
+        {typeof skill.label === "string" ? <bdi>{label}</bdi> : label}
+      </span>
+    </StaggerItem>
   );
 }
 
@@ -67,12 +67,12 @@ export function Skills({ locale }: { locale: Locale }) {
         {skillGroups.map((group, i) => (
           <Reveal key={group.id} delay={(i % 2) * 0.07} className={group.layout === "full" ? "md:col-span-2" : "h-full"}>
             <article className="h-full rounded-[1.5rem] border border-line bg-surface p-6 transition-[box-shadow,border-color] duration-500 ease-out-soft hover:border-line-strong hover:shadow-soft md:p-8">
-              <h3 className="text-[18px] font-bold text-ink">{pick(group.title, locale)}</h3>
-              <ul className="mt-6 flex flex-wrap gap-2">
+              <h3 className="text-[18px] font-bold tracking-[-0.01em] text-ink">{pick(group.title, locale)}</h3>
+              <StaggerList className="mt-6 flex flex-wrap gap-2">
                 {group.items.map((item) => (
                   <SkillChip key={pick(item.label, "en")} skill={item} locale={locale} />
                 ))}
-              </ul>
+              </StaggerList>
             </article>
           </Reveal>
         ))}
