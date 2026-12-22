@@ -20,7 +20,8 @@
   --sage: #2b4c4f;
   --sage-soft: rgb(43 76 79 / 0.08);
   --shadow-rgb: 22 42 44;
-  --device: #101b1c;
+  --device: #172224;
+  --device-edge: rgb(22 42 44 / 0.1);
   --device-base-from: #e1dbd0;
   --device-base-to: #bdb5a8;
 
@@ -53,23 +54,26 @@
   --sage: #8fb3b0;
   --sage-soft: rgb(143 179 176 / 0.09);
   --shadow-rgb: 0 0 0;
-  --device: #070d0e;
+  --device: #1b2729;
+  --device-edge: rgb(244 239 230 / 0.1);
   --device-base-from: #2a3a3b;
   --device-base-to: #182425;
   color-scheme: dark;
 }
 
-/* Arabic typeface: Alexandria. Playfair has no Arabic, so Arabic headings use the text family
-   in a heavier weight. Alexandria runs large, hence the smaller paragraph size. */
+/* Arabic typeface: IBM Plex Sans Arabic. Playfair has no Arabic, so Arabic headings use the
+   text family at 700, as Thmanyah does. */
 html[lang="ar"] {
-  --ar-font: var(--font-alexandria);
-  --ar-body-lh: 1.8;
-  --ar-para-size: 1rem; /* Alexandria is large on the body: 16px reads like 18px elsewhere */
-  --ar-display-weight: 600;
-  --ar-display-lh: 1.36;
+  /* IBM Plex Sans Arabic sits smaller and shallower than Latin faces at the same size:
+     body text is set a step up with generous leading, headings at 700 like Thmanyah's. */
+  --ar-font: var(--font-plex-arabic);
+  --ar-body-lh: 1.85;
+  --ar-para-size: 1.0625rem;
+  --ar-display-weight: 700;
+  --ar-display-lh: 1.38;
   --ar-hero-weight: 700;
-  --ar-hero-size: clamp(2.75rem, 6.6vw, 5.6rem);
-  --ar-hero-lh: 1.3;
+  --ar-hero-size: clamp(3rem, 7.4vw, 6.25rem);
+  --ar-hero-lh: 1.24;
   --body-family: var(--ar-font), var(--font-jakarta), sans-serif;
   --display-family: var(--body-family);
 }
@@ -84,6 +88,82 @@ html[lang="ar"] {
     opacity: 0;
     transform: translateY(6px);
     pointer-events: none;
+  }
+}
+
+/* ---- Technology tags (components/tech-tag.tsx) ----
+   Neutral at rest. Hovered, tapped ([data-pressed], set in providers.tsx) or keyboard-focused: the icon takes its brand colour
+   (concepts: the accent colour) and the tag a tint and border in that colour. */
+.tech {
+  --tech: var(--accent);
+  --tech-icon: var(--accent);
+  --tech-icon-dark: var(--accent);
+  --tech-tint-dark: var(--accent);
+  transition:
+    border-color 0.35s var(--ease),
+    background-color 0.35s var(--ease),
+    box-shadow 0.35s var(--ease),
+    transform 0.35s var(--ease);
+}
+.tech-icon {
+  color: var(--ink-soft);
+  transition:
+    color 0.35s var(--ease),
+    transform 0.45s var(--ease);
+}
+.tech-js-letters {
+  background-color: transparent;
+  transition: background-color 0.35s var(--ease);
+}
+.tech:is([data-pressed], :focus-visible) {
+  border-color: color-mix(in oklab, var(--tech) 45%, transparent);
+  background-color: color-mix(in oklab, var(--tech) 8%, var(--bg));
+  box-shadow: 0 8px 20px -14px rgb(var(--shadow-rgb) / 0.45);
+}
+.tech:is([data-pressed], :focus-visible) .tech-icon {
+  color: var(--tech-icon);
+}
+.tech:is([data-pressed], :focus-visible) .tech-js-letters {
+  background-color: #000;
+}
+.dark .tech:is([data-pressed], :focus-visible) {
+  border-color: color-mix(in oklab, var(--tech-tint-dark) 45%, transparent);
+  background-color: color-mix(in oklab, var(--tech-tint-dark) 10%, var(--bg));
+}
+.dark .tech:is([data-pressed], :focus-visible) .tech-icon {
+  color: var(--tech-icon-dark);
+}
+@media (hover: hover) {
+  .tech:hover {
+    border-color: color-mix(in oklab, var(--tech) 45%, transparent);
+    background-color: color-mix(in oklab, var(--tech) 8%, var(--bg));
+    box-shadow: 0 8px 20px -14px rgb(var(--shadow-rgb) / 0.45);
+  }
+  .tech:hover .tech-icon {
+    color: var(--tech-icon);
+  }
+  .tech:hover .tech-js-letters {
+    background-color: #000;
+  }
+  .dark .tech:hover {
+    border-color: color-mix(in oklab, var(--tech-tint-dark) 45%, transparent);
+    background-color: color-mix(in oklab, var(--tech-tint-dark) 10%, var(--bg));
+  }
+  .dark .tech:hover .tech-icon {
+    color: var(--tech-icon-dark);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tech:is([data-pressed], :focus-visible) .tech-icon {
+    transform: scale(1.14);
+  }
+  @media (hover: hover) {
+    .tech:hover {
+      transform: translateY(-2px);
+    }
+    .tech:hover .tech-icon {
+      transform: scale(1.14);
+    }
   }
 }
 
@@ -217,7 +297,7 @@ html[lang="ar"] .ar-para {
   padding: 0.04em 0.02em 0.12em;
   margin: -0.04em -0.02em -0.12em;
 }
-/* Arabic marks reach much lower (the dots of a final yeh in Alexandria sit near 0.4em). */
+/* Arabic marks reach lower than Latin descenders (the dots under a final yeh). */
 html[lang="ar"] .mask-line {
   padding: 0.1em 0.04em 0.45em;
   margin: -0.1em -0.04em -0.45em;
@@ -249,6 +329,222 @@ html[lang="ar"] .mask-line {
 @keyframes blink {
   50% {
     opacity: 0;
+  }
+}
+
+/* Reveals keep their fade with reduced motion, but not the carving clip. */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    clip-path: none !important;
+  }
+}
+
+/* ---- Navigation glass (navbar.tsx) ----
+   Off: fully transparent. On: a light frosted pane with a hairline edge and a faint top
+   highlight; no heavy border or shadow. Background, blur and edge all ease together. */
+.nav-glass {
+  background-color: transparent;
+  box-shadow:
+    inset 0 0 0 1px transparent,
+    0 10px 30px -22px transparent;
+  -webkit-backdrop-filter: blur(0px) saturate(100%);
+  backdrop-filter: blur(0px) saturate(100%);
+  transition:
+    background-color 0.6s var(--ease),
+    box-shadow 0.6s var(--ease),
+    -webkit-backdrop-filter 0.6s var(--ease),
+    backdrop-filter 0.6s var(--ease);
+}
+.nav-glass[data-glass="on"] {
+  background-color: color-mix(in oklab, var(--bg) 62%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent),
+    0 10px 30px -22px rgb(var(--shadow-rgb) / 0.35);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+.dark .nav-glass[data-glass="on"] {
+  background-color: color-mix(in oklab, var(--bg) 58%, transparent);
+  box-shadow:
+    inset 0 0 0 1px rgb(244 239 230 / 0.08),
+    0 10px 30px -22px rgb(0 0 0 / 0.6);
+}
+
+/* ---- Theme toggle glyph (navbar.tsx, ThemeGlyph) ----
+   Light: a small sun, rays out, shade disc parked off the top right.
+   Dark: the core grows, the shade slides over it to leave a crescent, the rays turn away.
+   Keyframes rather than transitions: next-themes switches transitions off for the frame the
+   theme changes in. They run only after a click (html.theme-anim), never on page load. */
+.theme-glyph-core,
+.theme-glyph-shade,
+.theme-glyph-rays {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+.theme-glyph-core {
+  transform: scale(0.56);
+}
+.theme-glyph-shade {
+  transform: translate(13px, -13px);
+}
+.dark .theme-glyph-core {
+  transform: scale(1);
+}
+.dark .theme-glyph-shade {
+  transform: translate(5.2px, -4.4px);
+}
+.dark .theme-glyph-rays {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.4);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-anim .theme-glyph-core {
+    animation: glyph-core-sun 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  .theme-anim .theme-glyph-shade {
+    animation: glyph-shade-sun 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  .theme-anim .theme-glyph-rays {
+    animation: glyph-rays-sun 0.55s var(--ease) 0.08s both;
+  }
+  .theme-anim.dark .theme-glyph-core {
+    animation-name: glyph-core-moon;
+  }
+  .theme-anim.dark .theme-glyph-shade {
+    animation-name: glyph-shade-moon;
+    animation-delay: 0.05s;
+  }
+  .theme-anim.dark .theme-glyph-rays {
+    animation: glyph-rays-moon 0.4s var(--ease) both;
+  }
+}
+@keyframes glyph-core-moon {
+  from { transform: scale(0.56); }
+  to { transform: scale(1); }
+}
+@keyframes glyph-core-sun {
+  from { transform: scale(1); }
+  to { transform: scale(0.56); }
+}
+@keyframes glyph-shade-moon {
+  from { transform: translate(13px, -13px); }
+  to { transform: translate(5.2px, -4.4px); }
+}
+@keyframes glyph-shade-sun {
+  from { transform: translate(5.2px, -4.4px); }
+  to { transform: translate(13px, -13px); }
+}
+@keyframes glyph-rays-moon {
+  from { opacity: 1; transform: rotate(0deg) scale(1); }
+  to { opacity: 0; transform: rotate(-60deg) scale(0.4); }
+}
+@keyframes glyph-rays-sun {
+  from { opacity: 0; transform: rotate(-60deg) scale(0.4); }
+  to { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+
+/* ---- Splash (components/splash.tsx) ----
+   0–0.4 s the block rises; 0.25–0.8 s the counters cut the N; 0.6–1 s the clay line draws;
+   0.95–1.45 s the cover opens as a circle from the mark while the hero starts underneath. */
+@property --splash-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.splash {
+  display: none;
+}
+html[data-splash] .splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  /* Never in the way: clicks, scrolling and keys go straight to the page underneath. */
+  pointer-events: none;
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent var(--splash-r), #000 calc(var(--splash-r) + 1px));
+  mask: radial-gradient(circle at 50% 50%, transparent var(--splash-r), #000 calc(var(--splash-r) + 1px));
+  animation:
+    splash-open 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.95s forwards,
+    splash-gone 0s linear 1.55s forwards;
+}
+.splash-mark {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  animation: splash-mark-out 0.55s var(--ease) 0.95s forwards;
+}
+.splash-mark svg {
+  width: 76px;
+  height: 76px;
+  animation: splash-rise 0.5s var(--ease) both;
+}
+.splash-block {
+  fill: var(--ink);
+}
+.splash-cut {
+  fill: var(--bg);
+  animation: splash-cut 0.6s cubic-bezier(0.7, 0, 0.2, 1) 0.2s both;
+}
+.splash-cut-a {
+  --from: translateY(-46px);
+}
+.splash-cut-b {
+  --from: translateY(46px);
+}
+.splash-line {
+  display: block;
+  height: 2px;
+  width: 40px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: splash-line 0.5s var(--ease) 0.6s both;
+}
+html[dir="rtl"] .splash-line {
+  transform-origin: right;
+}
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+}
+@keyframes splash-cut {
+  from {
+    transform: var(--from);
+  }
+}
+@keyframes splash-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes splash-mark-out {
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes splash-open {
+  to {
+    --splash-r: 150vmax;
+  }
+}
+@keyframes splash-gone {
+  to {
+    visibility: hidden;
+  }
+}
+/* The hero waits for the cover to open. */
+html[data-splash] .enter,
+html[data-splash] .enter-word {
+  animation-delay: calc(var(--d, 0s) + 1.05s);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-splash] .splash {
+    display: none;
   }
 }
 

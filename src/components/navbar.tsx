@@ -1,11 +1,11 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
+import { Monogram } from "./monogram";
 import { container } from "./ui";
 
 const links = ["about", "certifications", "projects", "skills", "contact"] as const;
@@ -56,6 +56,8 @@ function ThemeToggle() {
   const next = isDark ? "light" : "dark";
 
   const toggle = (event: React.MouseEvent<HTMLButtonElement>) => {
+    // From now on the glyph animates between states (see .theme-anim in globals.css).
+    document.documentElement.classList.add("theme-anim");
     const apply = () => setTheme(next);
     if (!document.startViewTransition || prefersReduced()) return apply();
     // The new theme opens as a circle centred on the button.
@@ -80,20 +82,33 @@ function ThemeToggle() {
       onClick={toggle}
       aria-label={t("toggleTheme", { mode: t(next) })}
       title={t("toggleTheme", { mode: t(next) })}
-      className="relative grid size-10 place-items-center rounded-full text-ink-soft transition-[background-color,color,transform] duration-300 hover:bg-surface-2/70 hover:text-ink active:scale-90"
+      className="group grid size-10 place-items-center rounded-full text-ink-soft transition-colors duration-300 hover:text-ink"
     >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={isDark ? "moon" : "sun"}
-          initial={{ opacity: 0, rotate: -60, scale: 0.6 }}
-          animate={{ opacity: 1, rotate: 0, scale: 1 }}
-          exit={{ opacity: 0, rotate: 60, scale: 0.6 }}
-          transition={{ duration: 0.3, ease }}
-        >
-          {isDark ? <Moon className="size-[18px]" strokeWidth={1.6} /> : <Sun className="size-[18px]" strokeWidth={1.6} />}
-        </motion.span>
-      </AnimatePresence>
+      <ThemeGlyph />
     </button>
+  );
+}
+
+/**
+ * Sun to moon in one drawing: the core grows while a shadow disc slides over it to leave a
+ * crescent, and the rays turn and draw in. Driven by the html "dark" class in CSS
+ * (globals.css, .theme-glyph), so the first paint already shows the right state.
+ */
+function ThemeGlyph() {
+  const rays = [0, 45, 90, 135, 180, 225, 270, 315];
+  return (
+    <svg viewBox="0 0 24 24" className="theme-glyph size-[19px] transition-transform duration-500 ease-out-soft group-active:scale-90" aria-hidden>
+      <mask id="theme-glyph-moon">
+        <rect width="24" height="24" fill="#fff" />
+        <circle className="theme-glyph-shade" cx="12" cy="12" r="8" fill="#000" />
+      </mask>
+      <circle className="theme-glyph-core" cx="12" cy="12" r="8" fill="currentColor" mask="url(#theme-glyph-moon)" />
+      <g className="theme-glyph-rays" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+        {rays.map((deg) => (
+          <line key={deg} x1="12" y1="2.2" x2="12" y2="4.4" transform={`rotate(${deg} 12 12)`} />
+        ))}
+      </g>
+    </svg>
   );
 }
 
@@ -121,7 +136,7 @@ function LanguageSwitch({ active }: { active: string }) {
         document.documentElement.classList.add("leaving");
         window.setTimeout(go, 190);
       }}
-      className="group relative rounded-full px-3 py-2 text-sm text-ink-soft transition-[background-color,color,transform] duration-300 hover:bg-surface-2/70 hover:text-ink active:scale-95"
+      className="group relative rounded-full px-3 py-2 text-sm text-ink-soft transition-[color,transform] duration-300 hover:text-ink active:scale-95"
     >
       {t("otherLanguage")}
     </a>
@@ -139,7 +154,7 @@ function MenuIcon({ open }: { open: boolean }) {
   );
 }
 
-export function Navbar({ name, monogram }: { name: string; monogram: string }) {
+export function Navbar({ name }: { name: string }) {
   const t = useTranslations();
   const active = useActiveSection();
   const [scrolled, setScrolled] = useState(false);
@@ -164,18 +179,20 @@ export function Navbar({ name, monogram }: { name: string; monogram: string }) {
   return (
     <>
       <ScrollProgress label={t("ui.scrollProgress")} />
-      <header className="fixed inset-x-0 top-0 z-50 pt-3 md:pt-4">
+      {/* Transparent over the top of the page; once scrolled it settles a little higher and
+          becomes a pane of frosted glass, so text behind it stays out of the way. */}
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-[padding] duration-700 ease-out-soft ${scrolled || open ? "pt-2.5 md:pt-3" : "pt-4 md:pt-6"}`}
+      >
         <div className={container}>
           <nav
             aria-label={t("ui.menu")}
-            className={`flex h-14 items-center justify-between gap-4 rounded-full border ps-5 pe-2 transition-[background-color,border-color,box-shadow] duration-500 ease-out-soft md:h-[60px] ${
-              scrolled || open ? "border-line bg-bg/80 shadow-soft backdrop-blur-xl" : "border-transparent bg-transparent"
-            }`}
+            data-glass={scrolled || open ? "on" : "off"}
+            className="nav-glass flex h-14 items-center justify-between gap-4 rounded-full ps-4 pe-1.5 md:h-[58px] md:ps-5"
           >
             <a href="#top" className="group flex items-center gap-3 rounded-full" onClick={() => setOpen(false)}>
-              <span className="grid size-8 place-items-center rounded-full bg-ink text-[15px] font-bold text-bg transition-[background-color,transform] duration-500 ease-out-soft group-hover:bg-accent motion-safe:group-hover:rotate-[-8deg]">
-                {monogram}
-              </span>
+              <Monogram className="size-7 text-ink transition-[color,transform] duration-500 ease-out-soft group-hover:text-accent motion-safe:group-hover:scale-[1.06]" />
+              <span className="sr-only sm:hidden">{name}</span>
               <span className="hidden text-[15px] font-medium text-ink sm:block">{name}</span>
             </a>
 
@@ -192,7 +209,7 @@ export function Navbar({ name, monogram }: { name: string; monogram: string }) {
                     {isActive(id) ? (
                       <motion.span
                         layoutId="nav-pill"
-                        className="absolute inset-0 rounded-full bg-surface-2/80 ring-1 ring-line"
+                        className="absolute inset-0 rounded-full bg-ink/[0.06] dark:bg-white/[0.07]"
                         transition={{ type: "spring", stiffness: 380, damping: 34 }}
                       />
                     ) : null}
@@ -222,7 +239,7 @@ export function Navbar({ name, monogram }: { name: string; monogram: string }) {
               </a>
               <button
                 type="button"
-                className="grid size-10 place-items-center rounded-full text-ink transition-[background-color,transform] duration-300 hover:bg-surface-2/70 active:scale-90 lg:hidden"
+                className="grid size-10 place-items-center rounded-full text-ink transition-transform duration-300 active:scale-90 lg:hidden"
                 aria-expanded={open}
                 aria-controls="mobile-menu"
                 aria-label={open ? t("ui.closeMenu") : t("ui.openMenu")}
@@ -242,7 +259,8 @@ export function Navbar({ name, monogram }: { name: string; monogram: string }) {
                 exit={{ opacity: 0, y: -8, scale: 0.98 }}
                 transition={{ duration: 0.3, ease }}
                 style={{ transformOrigin: "top center" }}
-                className="mt-2 rounded-3xl border border-line bg-bg/95 p-3 shadow-lifted backdrop-blur-xl lg:hidden"
+                className="nav-glass mt-2 rounded-3xl p-3 lg:hidden"
+                data-glass="on"
               >
                 <motion.ul initial="hidden" animate="shown" variants={{ shown: { transition: { staggerChildren: 0.045, delayChildren: 0.05 } } }}>
                   {links.map((id) => (

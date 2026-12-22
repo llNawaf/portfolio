@@ -5,18 +5,29 @@ import { motion, type Variants } from "motion/react";
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /**
- * up:    the default fade-up for text.
- * rise:  a longer, deeper rise with a slight scale, for large cards.
- * scale: settles from a little smaller, for certificate cards.
+ * One motion language, taken from the monogram's carving:
+ * up:    text rises a short way.
+ * rise:  large cards rise while a clip opens upward, as if carved out of the page.
+ * card:  the same, shorter, for the skill groups.
+ * scale: settles from a little smaller, for certificate cards (unchanged).
  * fade:  opacity only.
- * With reduced motion, MotionConfig drops the movement and keeps the fade.
+ * The clip is removed once shown so hover shadows are not cut. With reduced motion,
+ * MotionConfig drops the movement and globals.css drops the clip; the fade stays.
  */
-const variants: Record<"up" | "rise" | "scale" | "fade", Variants> = {
-  up: { hidden: { opacity: 0, y: 22 }, shown: { opacity: 1, y: 0 } },
-  rise: { hidden: { opacity: 0, y: 56, scale: 0.985 }, shown: { opacity: 1, y: 0, scale: 1 } },
+const carve = (y: number, cut: number): Variants => ({
+  hidden: { opacity: 0, y, clipPath: `inset(0% 0% ${cut}% 0%)` },
+  shown: { opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)", transitionEnd: { clipPath: "none" } },
+});
+const variants: Record<"up" | "rise" | "card" | "scale" | "fade", Variants> = {
+  up: { hidden: { opacity: 0, y: 16 }, shown: { opacity: 1, y: 0 } },
+  rise: carve(44, 16),
+  card: carve(26, 10),
   scale: { hidden: { opacity: 0, scale: 0.955, y: 18 }, shown: { opacity: 1, scale: 1, y: 0 } },
   fade: { hidden: { opacity: 0 }, shown: { opacity: 1 } },
 };
+
+/** Content waits this long after its section heading starts, so the two read in sequence. */
+const AFTER_HEADING = 0.18;
 
 type Props = {
   children: React.ReactNode;
@@ -38,17 +49,18 @@ export function Reveal({ children, className, delay = 0, variant = "up", duratio
       initial="hidden"
       whileInView="shown"
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: duration ?? (variant === "rise" ? 1.05 : 0.8), ease, delay }}
+      transition={{ duration: duration ?? (variant === "rise" ? 1.1 : variant === "card" ? 0.95 : 0.8), ease, delay: AFTER_HEADING + delay }}
     >
       {children}
     </Tag>
   );
 }
 
-const group: Variants = { hidden: {}, shown: { transition: { staggerChildren: 0.035, delayChildren: 0.15 } } };
+// Tags arrive just after their card has opened, in a quick, light sequence.
+const group: Variants = { hidden: {}, shown: { transition: { staggerChildren: 0.03, delayChildren: AFTER_HEADING + 0.32 } } };
 const item: Variants = {
-  hidden: { opacity: 0, y: 10, scale: 0.96 },
-  shown: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease } },
+  hidden: { opacity: 0, y: 8 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.45, ease } },
 };
 
 /** A list whose items arrive one after another (technology chips). */

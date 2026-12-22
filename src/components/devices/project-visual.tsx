@@ -27,11 +27,11 @@ export function ProjectVisual({
   if (v.kind === "phones") {
     return (
       <div className="relative flex h-full w-full items-center justify-center">
-        <div className="relative flex w-full items-center justify-center">
-          <Phone className="w-[34%] max-w-[210px] -rotate-[5deg] translate-x-[24%] translate-y-[5%] opacity-95 transition-transform duration-700 ease-out-soft motion-safe:previewing:-rotate-[8deg] motion-safe:previewing:translate-x-[32%] rtl:rotate-[5deg] rtl:-translate-x-[24%] motion-safe:rtl:previewing:rotate-[8deg] motion-safe:rtl:previewing:-translate-x-[32%]">
+        <div className="relative flex h-full w-full items-center justify-center">
+          <Phone className="h-[90%] -rotate-[5deg] translate-x-[24%] translate-y-[5%] opacity-95 transition-transform duration-700 ease-out-soft motion-safe:previewing:-rotate-[8deg] motion-safe:previewing:translate-x-[32%] rtl:rotate-[5deg] rtl:-translate-x-[24%] motion-safe:rtl:previewing:rotate-[8deg] motion-safe:rtl:previewing:-translate-x-[32%]">
             <Image src={v.back} alt="" fill sizes="220px" placeholder="blur" className="object-cover object-top" />
           </Phone>
-          <Phone className="z-10 w-[37%] max-w-[230px] -translate-x-[18%] transition-transform duration-700 ease-out-soft motion-safe:previewing:-translate-x-[24%] motion-safe:previewing:-translate-y-2 rtl:translate-x-[18%] motion-safe:rtl:previewing:translate-x-[24%]">
+          <Phone className="z-10 h-full -translate-x-[18%] transition-transform duration-700 ease-out-soft motion-safe:previewing:-translate-x-[24%] motion-safe:previewing:-translate-y-2 rtl:translate-x-[18%] motion-safe:rtl:previewing:translate-x-[24%]">
             <PreviewVideo {...v.video[locale]} alt={pick(v.alt, locale)} sizes="240px" />
           </Phone>
         </div>

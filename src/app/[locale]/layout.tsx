@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Alexandria, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { Providers } from "@/components/providers";
+import { Splash, SPLASH_SCRIPT } from "@/components/splash";
 import { pick, profile, type Locale } from "@/content/site";
 import { routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/site-url";
@@ -23,16 +24,17 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
   display: "swap",
 });
-// Arabic: Alexandria (SIL Open Font License), with its own Latin for mixed text.
-const alexandria = Alexandria({
-  subsets: ["arabic", "latin"],
-  variable: "--font-alexandria",
+// Arabic: IBM Plex Sans Arabic (SIL Open Font License), the face Thmanyah sets its site in.
+// Arabic subset only, so Latin words inside Arabic text keep Plus Jakarta Sans.
+const plexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex-arabic",
   display: "swap",
   // The layout is shared by both locales, so a preload here would make the English page
   // download Arabic files it never uses.
   preload: false,
 });
-
 
 // Only /en and /ar exist; any other first segment is a 404.
 export const dynamicParams = false;
@@ -41,7 +43,12 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export const viewport: Viewport = { themeColor: "#F4EFE6" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F4EFE6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D1A1C" },
+  ],
+};
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: requested } = await params;
@@ -73,13 +80,17 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   setRequestLocale(locale);
 
   const fonts = [jakarta.variable];
-  fonts.push(locale === "ar" ? alexandria.variable : playfair.variable);
+  fonts.push(locale === "ar" ? plexArabic.variable : playfair.variable);
 
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={fonts.join(" ")} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
+      </head>
       <body className="min-h-dvh overflow-x-clip">
+        <Splash />
         <noscript>
-          <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+          <style>{"[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}"}</style>
         </noscript>
         <NextIntlClientProvider>
           <Providers>{children}</Providers>

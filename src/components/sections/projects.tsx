@@ -1,6 +1,6 @@
 import { LockKeyhole } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { pick, projects, sections, type Locale, type Project } from "@/content/site";
+import { pick, projects, sections, tagIcons, type Locale, type Project } from "@/content/site";
 import { SwapArrow } from "../arrow";
 import type { EventsLabels } from "../devices/events";
 import { ProjectVisual } from "../devices/project-visual";
@@ -8,6 +8,7 @@ import { Parallax } from "../parallax";
 import { PreviewCard, PreviewGroup, PreviewToggle } from "../preview";
 import { Reveal } from "../reveal";
 import { Section } from "../section";
+import { TechTag } from "../tech-tag";
 
 /** Dark stages for the terminal-style visuals, warm linen for recordings. */
 const stage = (p: Project) =>
@@ -71,8 +72,8 @@ async function ProjectCard({ project, locale, featured }: { project: Project; lo
 
         <ul className="mt-6 flex flex-wrap gap-1.5" dir="ltr">
           {project.tags.map((tag) => (
-            <li key={tag} className="rounded-lg border border-line bg-bg px-2.5 py-1 text-[12.5px] font-medium text-ink-soft">
-              {tag}
+            <li key={tag}>
+              <TechTag size="sm" label={tag} {...tagIcons[tag]} />
             </li>
           ))}
         </ul>

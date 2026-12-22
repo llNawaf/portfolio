@@ -44,7 +44,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       >
         {t("skip")}
       </a>
-      <Navbar name={pick(profile.name, locale)} monogram={locale === "ar" ? "ن" : "N"} />
+      <Navbar name={pick(profile.name, locale)} />
       <main id="main">
         <Hero locale={locale} />
         <About locale={locale} />

@@ -107,8 +107,8 @@ export const about: Text[] = [
 /* Skills                                                              */
 /* ------------------------------------------------------------------ */
 
-/** Generic icons for skills that have no product logo. */
-export type SkillGlyph = "network" | "key" | "users" | "activity" | "scan" | "file-code";
+/** Generic icons for concepts that have no product logo (shown in the site's accent colour). */
+export type SkillGlyph = "network" | "key" | "users" | "activity" | "scan" | "file-code" | "workflow" | "shield" | "chart" | "cpu";
 
 export type Skill = { label: MaybeText; logo?: LogoName; glyph?: SkillGlyph };
 export type SkillGroup = { id: string; title: Text; layout: "half" | "full"; items: Skill[] };
@@ -124,7 +124,7 @@ export const skillGroups: SkillGroup[] = [
     layout: "half",
     items: [
       { label: "AWS CloudTrail", logo: "aws" },
-      { label: "Oracle Cloud Infrastructure", logo: "oracle" },
+      { label: "Oracle Cloud Infrastructure (OCI)", logo: "oracle" },
       { label: { en: "Cloud Networking", ar: "الشبكات السحابية" }, glyph: "network" },
     ],
   },
@@ -146,10 +146,11 @@ export const skillGroups: SkillGroup[] = [
     items: [
       { label: "Docker", logo: "docker" },
       { label: "Docker Compose", logo: "docker" },
+      { label: "CI/CD", glyph: "workflow" },
       { label: "Git", logo: "git" },
-      { label: "GitLab CI/CD", logo: "gitlab" },
-      { label: "GitLab Runner", logo: "gitlab" },
+      { label: "GitLab", logo: "gitlab" },
       { label: "GitHub", logo: "github" },
+      { label: "GitLab Runner", logo: "gitlab" },
       { label: "NGINX", logo: "nginx" },
     ],
   },
@@ -168,27 +169,54 @@ export const skillGroups: SkillGroup[] = [
     title: { en: "Programming & Databases", ar: "البرمجة وقواعد البيانات" },
     layout: "full",
     items: [
+      { label: "Java", logo: "java" },
       { label: "Python", logo: "python" },
       { label: "JavaScript", logo: "javascript" },
-      { label: "Node.js", logo: "nodedotjs" },
+      { label: "PHP", logo: "php" },
       { label: "Flutter", logo: "flutter" },
-      { label: "FastAPI", logo: "fastapi" },
+      { label: "Node.js", logo: "nodedotjs" },
       { label: "MySQL", logo: "mysql" },
-      { label: "PostgreSQL", logo: "postgresql" },
-      { label: "Supabase", logo: "supabase" },
     ],
   },
 ];
 
 export const softSkills = {
-  title: { en: "Soft Skills", ar: "المهارات الشخصية" },
+  title: { en: "Professional Strengths", ar: "نقاط القوة المهنية" },
   items: [
-    { en: "Problem Solving", ar: "حل المشكلات" },
-    { en: "Analytical Thinking", ar: "التفكير التحليلي" },
-    { en: "Team Collaboration", ar: "العمل الجماعي" },
-    { en: "Technical Communication", ar: "التواصل التقني" },
+    { en: "Root Cause Analysis", ar: "تحليل الأسباب الجذرية" },
+    { en: "Technical Documentation", ar: "التوثيق التقني" },
+    { en: "Ownership & Accountability", ar: "تحمل المسؤولية" },
+    { en: "Self-Directed Learning", ar: "التعلم الذاتي" },
+    { en: "Risk Awareness", ar: "الوعي بالمخاطر" },
     { en: "Team Leadership", ar: "قيادة الفريق" },
   ] as Text[],
+};
+
+/** Icons for the technology tags on project cards (same component and hover as the skills). */
+export const tagIcons: Record<string, { logo?: LogoName; glyph?: SkillGlyph }> = {
+  Docker: { logo: "docker" },
+  NGINX: { logo: "nginx" },
+  MySQL: { logo: "mysql" },
+  "GitLab CI/CD": { logo: "gitlab" },
+  Laravel: { logo: "laravel" },
+  Linux: { logo: "linux" },
+  Flutter: { logo: "flutter" },
+  Supabase: { logo: "supabase" },
+  PostgreSQL: { logo: "postgresql" },
+  "Row Level Security": { glyph: "shield" },
+  "Node.js": { logo: "nodedotjs" },
+  "Express.js": { logo: "express" },
+  Python: { logo: "python" },
+  "scikit-learn": { logo: "scikitlearn" },
+  "AWS CloudTrail": { logo: "aws" },
+  "Data Analysis": { glyph: "chart" },
+  // ESP32 is Espressif's chip: shown with the Espressif mark.
+  ESP32: { logo: "espressif" },
+  // HX711 is a generic load-cell amplifier with no brand mark.
+  HX711: { glyph: "cpu" },
+  Arduino: { logo: "arduino" },
+  FastAPI: { logo: "fastapi" },
+  React: { logo: "react" },
 };
 
 /* ------------------------------------------------------------------ */

@@ -2,9 +2,10 @@
 export function Laptop({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative mx-auto w-[84%]">
-      <div className="relative rounded-t-[14px] rounded-b-[3px] bg-[var(--device)] p-[2.1%] pb-[2.8%] ring-1 ring-black/40">
-        <span aria-hidden className="absolute start-1/2 top-[0.9%] size-[5px] -translate-x-1/2 rounded-full bg-white/15 rtl:translate-x-1/2" />
-        <div className="relative aspect-[16/10] overflow-hidden rounded-[3px] bg-black">
+      {/* A thin bezel with a hairline edge instead of a dark outline, so the screen sits lightly on the card. */}
+      <div className="relative rounded-t-[12px] rounded-b-[3px] bg-[var(--device)] p-[1.3%] pb-[1.7%] ring-1 ring-[var(--device-edge)]">
+        <span aria-hidden className="absolute start-1/2 top-[0.45%] size-[3px] -translate-x-1/2 rounded-full bg-white/20 rtl:translate-x-1/2" />
+        <div className="relative aspect-[16/10] overflow-hidden rounded-[2px] bg-[var(--device)]">
           <div className="size-full transition-transform duration-[1200ms] ease-out-soft motion-safe:previewing:scale-[1.025]">{children}</div>
           <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,rgb(255_255_255/0.07),transparent_40%)]" />
         </div>

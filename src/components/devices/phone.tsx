@@ -1,11 +1,15 @@
-/** A phone frame; the screen content (a recording or an image) is passed as children. */
+/**
+ * A phone screen without a device frame: the recording itself, with rounded corners, a
+ * hairline edge and a soft shadow, so it sits on the card like a printed screenshot rather
+ * than inside a black bezel. 480:1040 is the recordings' own shape, so nothing is cropped.
+ * Sized by height so it always fits its stage.
+ */
 export function Phone({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`relative aspect-[9/19.2] rounded-[2.1rem] bg-[var(--device)] p-[3.2%] ring-1 ring-black/50 shadow-lifted ${className}`}>
-      <div className="relative size-full overflow-hidden rounded-[1.8rem] bg-[#f2f2f2] pt-[10%]">
-        <div className="relative size-full">{children}</div>
-      </div>
-      <span aria-hidden className="absolute start-1/2 top-[2.4%] h-[2.8%] w-[30%] -translate-x-1/2 rounded-full bg-[var(--device)] rtl:translate-x-1/2" />
+    <div
+      className={`relative aspect-[480/1040] shrink-0 overflow-hidden rounded-[1.35rem] bg-white shadow-lifted ring-1 ring-black/[0.07] dark:ring-white/[0.1] ${className}`}
+    >
+      {children}
     </div>
   );
 }
