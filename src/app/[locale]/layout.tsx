@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans, Readex_Pro } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -97,6 +98,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             {children}
           </Providers>
         </NextIntlClientProvider>
+        {/* Page views only, without cookies, seen in the Vercel dashboard. Local builds and previews are not counted. */}
+        {process.env.VERCEL_ENV === "production" ? <Analytics /> : null}
       </body>
     </html>
   );
