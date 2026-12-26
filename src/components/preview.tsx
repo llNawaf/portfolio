@@ -14,8 +14,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
  * Only one card previews at a time, and scrolling it out of view returns it to the still. The visitor can stop it, and it stays
  * stopped until they come back to it. With reduced motion or data saving nothing starts by itself: the play button does.
  *
- * Guided Auto-Advance (html[data-advance="guided"]): a recording the visitor is watching, with the mouse on it or started by
- * hand, hands over to the next project at its end. One that only started by itself never moves the page.
+ * A project with a film shows that first, in the place of its photograph, and then its recording.
+ *
+ * Guided Auto-Advance (html[data-advance="guided"]): a recording the visitor has started by hand hands over to the next project at its end. One that started by itself repeats, and never moves the page.
  */
 
 type Group = {
@@ -34,9 +35,10 @@ const GroupContext = createContext<Group | null>(null);
 /**
  * `report` takes how much has played, from 0 to 1, or null while nothing is being played.
  * `finish` is called once a recording has played to its end; `once` says whether it should stop there.
+ * `ended` is the same for a film or video: it settles what follows, and says whether the same one starts over.
  */
-type Card = { active: boolean; toggle: () => void; report: (played: number | null) => void; once: boolean; finish: () => void; /** The browser would not play it: back to the play button. */ refuse: () => void; bar: React.RefObject<HTMLSpanElement | null> };
-const CardContext = createContext<Card>({ active: false, toggle: () => {}, report: () => {}, once: false, finish: () => {}, refuse: () => {}, bar: { current: null } });
+type Card = { active: boolean; /** Whose turn it is: the film in front, or the recording. */ part: "film" | "screen"; ended: () => boolean; toggle: () => void; report: (played: number | null) => void; once: boolean; finish: () => void; /** The browser would not play it: back to the play button. */ refuse: () => void; bar: React.RefObject<HTMLSpanElement | null> };
+const CardContext = createContext<Card>({ active: false, part: "screen", ended: () => false, toggle: () => {}, report: () => {}, once: false, finish: () => {}, refuse: () => {}, bar: { current: null } });
 
 export const usePreview = () => useContext(CardContext);
 
@@ -84,8 +86,8 @@ const COVER_MS = 1900;
 /** Whether recordings may start without being asked. */
 const mayStart = () => !prefersReduced() && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
-/** With `cover`, a photograph stands in front of the recording, and pressing it anywhere starts the recording. */
-export function PreviewCard({ id, className, cover, children }: { id: string; className: string; cover?: boolean; children: React.ReactNode }) {
+/** With `cover`, a photograph stands in front of the recording, and pressing it anywhere starts it. With `film`, a film plays there first. */
+export function PreviewCard({ id, className, cover, film, children }: { id: string; className: string; cover?: boolean; film?: boolean; children: React.ReactNode }) {
   const group = useContext(GroupContext);
   const [own, setOwn] = useState<string | null>(null);
   const active = (group ? group.active : own) === id;
@@ -97,13 +99,17 @@ export function PreviewCard({ id, className, cover, children }: { id: string; cl
   const guided = useDesign("advance") === "guided";
   const arrangement = useArrangement();
   const waiting = group?.next === id;
-  /** The visitor is watching this one: they put the mouse on it, or started it. */
+  /** The visitor has started this one by hand. */
   const [watching, setWatching] = useState(false);
   /** Stopped by hand, or by the browser: it does not start by itself again until the project has been left. */
   const [held, setHeld] = useState(false);
   const inGroup = Boolean(group);
   const [seen, setSeen] = useState(false);
   const [mine, setMine] = useState(false);
+  const [part, setPart] = useState<"film" | "screen">(film ? "film" : "screen");
+  useEffect(() => {
+    if (!active && film) setPart("film");
+  }, [active, film]);
 
   // Written straight to the element: it changes every frame, and nothing else depends on it.
   const report = useCallback((played: number | null) => {
@@ -209,20 +215,13 @@ export function PreviewCard({ id, className, cover, children }: { id: string; cl
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => set(id), HOVER_DELAY_MS);
   };
-  const last = useRef({ x: -1, y: -1 });
   const onPointerMove = (e: React.PointerEvent) => {
-    // Moved by the visitor, on the picture itself. A page scrolling under a resting mouse sends the same place again.
-    const moved = last.current.x >= 0 && (e.clientX !== last.current.x || e.clientY !== last.current.y);
-    last.current = { x: e.clientX, y: e.clientY };
-    if (moved && !watching && e.pointerType === "mouse" && (e.target as Element).closest(".project-stage")) setWatching(true);
     if (waiting && !active && timer.current === undefined) onPointerEnter(e);
   };
   const onPointerLeave = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     window.clearTimeout(timer.current);
     timer.current = undefined;
-    last.current = { x: -1, y: -1 };
-    setWatching(false);
     if (!mine) stop();
   };
 
@@ -317,7 +316,19 @@ export function PreviewCard({ id, className, cover, children }: { id: string; cl
     if (!active || pressed.current !== "mouse") toggle();
   };
 
-  const value = useMemo(() => ({ active, toggle, report, once: guided && Boolean(group) && watching, finish, refuse, bar }), [active, toggle, report, guided, group, watching, finish, refuse]);
+  const once = guided && Boolean(group) && watching;
+  // Film, recording, and from the beginning again.
+  const ended = useCallback(() => {
+    if (part === "film") setPart("screen");
+    else if (once) finish();
+    else if (film) setPart("film");
+    else return true;
+    return false;
+  }, [part, once, film, finish]);
+  // Each has half of the line.
+  const played = useCallback((p: number | null) => report(p === null || !film ? p : (p + (part === "screen" ? 1 : 0)) / 2), [report, film, part]);
+
+  const value = useMemo(() => ({ active, part, ended, toggle, report: played, once, finish, refuse, bar }), [active, part, ended, toggle, played, once, finish, refuse]);
 
   return (
     <CardContext.Provider value={value}>

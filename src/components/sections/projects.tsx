@@ -7,6 +7,7 @@ import { Arrangement, ArrangementItem, PickButton } from "../arrangement";
 import { SwapArrow } from "../arrow";
 import type { EventsLabels } from "../devices/events";
 import { BrandIcon } from "../icons";
+import { CoverFilm } from "../devices/preview-video";
 import { ProjectVisual } from "../devices/project-visual";
 import { PreviewCard, PreviewGroup, PreviewProgress, PreviewToggle } from "../preview";
 import { Section } from "../section";
@@ -28,7 +29,7 @@ async function ProjectCard({ project, locale }: { project: Project; locale: Loca
   };
 
   return (
-    <PreviewCard id={project.slug} className="project" cover={Boolean(project.cover)}>
+    <PreviewCard id={project.slug} className="project" cover={Boolean(project.cover)} film={Boolean(project.cover?.film)}>
       <div className="project-stage" data-tone={tone(project)}>
         <div aria-hidden className="project-dots" />
         <div className="drift size-full">
@@ -40,6 +41,7 @@ async function ProjectCard({ project, locale }: { project: Project; locale: Loca
           // Upright in a wide stage, and never cut off: the stage itself shows at the sides, as behind the phones.
           <div className="project-cover">
             <Image src={project.cover.image} alt={pick(project.cover.alt, locale)} sizes="(min-width: 768px) 480px, 70vw" quality={90} placeholder="blur" className="cover-photo" />
+            {project.cover.film ? <CoverFilm src={project.cover.film} /> : null}
           </div>
         ) : null}
         <PreviewProgress />

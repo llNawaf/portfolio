@@ -51,7 +51,7 @@ export const profile = {
     { icon: "calendar", label: { en: "Expected graduation", ar: "التخرج المتوقع" }, value: "2027" },
     { icon: "location", label: { en: "Location", ar: "الموقع" }, value: { en: "Saudi Arabia", ar: "المملكة العربية السعودية" } },
   ] as { icon: FactIcon; label: Text; value: MaybeText }[],
-  email: "nawafalmutrafi0@gmail.com",
+  email: "nawafalmatrafi0@gmail.com",
   links: {
     linkedin: "https://www.linkedin.com/in/nawaf-almatrafi-35737a411/",
     github: "https://github.com/llNawaf",
@@ -320,8 +320,8 @@ export type Project = {
   tags: string[];
   github?: string;
   visual: ProjectVisual;
-  /** A photograph shown first; the recording takes its place while it plays. */
-  cover?: { image: StaticImageData; alt: Text };
+  /** A photograph shown first. `film` begins with that photograph and plays in its place, before the recording. */
+  cover?: { image: StaticImageData; film?: string; alt: Text };
 };
 
 export const projects: Project[] = [
@@ -425,8 +425,8 @@ export const projects: Project[] = [
       detail: { en: "I connected the weight and drip sensors to a dashboard that flags low fluid and stopped flow.", ar: "ربطت حساس الوزن وحساس القطرات بلوحة تنبّه عند انخفاض السائل أو توقف التدفق." },
     },
     note: {
-      en: "One bed reads real sensors and three are simulated. The recording uses simulated data, and the alerts were tested in simulation.",
-      ar: "سرير واحد يقرأ حساسات حقيقية، وثلاثة أسرّة محاكاة. بيانات التسجيل محاكاة، واختُبرت التنبيهات بالمحاكاة.",
+      en: "One bed reads real sensors and three are simulated. The dashboard recordings use simulated data, and the alerts were tested in simulation.",
+      ar: "سرير واحد يقرأ حساسات حقيقية، وثلاثة أسرّة محاكاة. بيانات لوحة المتابعة في التسجيلات محاكاة، واختُبرت التنبيهات بالمحاكاة.",
     },
     tags: ["ESP32", "HX711", "Arduino", "FastAPI", "React"],
     github: "https://github.com/llNawaf/smart-iv-monitor",
@@ -443,6 +443,8 @@ export const projects: Project[] = [
     },
     cover: {
       image: ivPrototype,
+      // Cut from the original footage and photographs of the prototype; the laptop in it runs simulation mode, as its header says.
+      film: "iv-hardware",
       alt: {
         en: "Photograph of the working prototype: an IV bag hanging from the load cell, a laser and sensor on the frame, the wired ESP32 and Arduino boards, and the monitoring dashboard on a laptop",
         ar: "صورة للنموذج أثناء عمله: كيس محلول معلّق بحساس الوزن، وليزر ومستشعر على الهيكل، ولوحتا ESP32 وArduino موصولتان، ولوحة المراقبة على شاشة حاسوب",

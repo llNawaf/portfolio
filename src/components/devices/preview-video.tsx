@@ -15,10 +15,8 @@ type Props = Preview & { alt: string; sizes: string };
  * viewport, so it starts at once; on touch it is fetched when its project is reached.
  */
 export function PreviewVideo({ src, poster, alt, sizes }: Props) {
-  const { active, report, once, finish, refuse } = usePreview();
-  // Read when the recording ends, so a changed setting does not restart it.
-  const end = useRef({ once, finish });
-  end.current = { once, finish };
+  const { active: on, part, report, ended, refuse } = usePreview();
+  const active = on && part === "screen";
   const wrap = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const near = useInView(wrap, { margin: "200px 0px", once: true });
@@ -30,8 +28,8 @@ export function PreviewVideo({ src, poster, alt, sizes }: Props) {
     const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
     // Fetched ahead only where hover can start it; with reduced motion only the play button does.
     const canHover = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches;
-    if (active || (near && canHover && !saveData)) setMount(true);
-  }, [active, near, mount]);
+    if (on || (near && canHover && !saveData)) setMount(true);
+  }, [on, near, mount]);
 
   useEffect(() => {
     const v = video.current;
@@ -70,8 +68,7 @@ export function PreviewVideo({ src, poster, alt, sizes }: Props) {
           ref={video}
           muted
           onEnded={(e) => {
-            if (!active) return;
-            if (end.current.once) return end.current.finish();
+            if (!active || !ended()) return;
             e.currentTarget.currentTime = 0;
             e.currentTarget.play().catch(() => {});
           }}
@@ -90,4 +87,64 @@ export function PreviewVideo({ src, poster, alt, sizes }: Props) {
       ) : null}
     </div>
   );
+}
+
+/**
+ * A silent film that plays in the place of the photograph in front of it. Its first frame is that photograph, so it comes to
+ * life where it stands; at its end the photograph is back, and the recording beside it has its turn.
+ */
+export function CoverFilm({ src }: { src: string }) {
+  const { active: on, part, report, ended, refuse } = usePreview();
+  const active = on && part === "film";
+  const video = useRef<HTMLVideoElement>(null);
+  const [mount, setMount] = useState(false);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    if (on) setMount(true);
+  }, [on]);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    if (active) {
+      if (!v.paused) setShown(true);
+      else {
+        v.currentTime = 0;
+        v.play().catch((e: DOMException) => e.name === "NotAllowedError" && refuse());
+      }
+      let frame = 0;
+      const read = () => {
+        report(v.duration ? v.currentTime / v.duration : 0);
+        frame = requestAnimationFrame(read);
+      };
+      read();
+      return () => cancelAnimationFrame(frame);
+    }
+    setShown(false);
+    const id = window.setTimeout(() => {
+      v.pause();
+      v.currentTime = 0;
+    }, REWIND_MS);
+    return () => window.clearTimeout(id);
+  }, [active, mount, report, refuse]);
+
+  return mount ? (
+    <video
+      ref={video}
+      src={`/previews/${src}.mp4`}
+      muted
+      playsInline
+      preload="auto"
+      aria-hidden="true"
+      tabIndex={-1}
+      disablePictureInPicture
+      onPlaying={() => active && setShown(true)}
+      onEnded={() => active && ended()}
+      // Without the film there is still the recording.
+      onError={() => active && ended()}
+      style={{ transitionDuration: `${REWIND_MS}ms` }}
+      className={`cover-photo cover-film ${shown && active ? "opacity-100" : "opacity-0"}`}
+    />
+  ) : null;
 }

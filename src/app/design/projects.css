@@ -41,6 +41,11 @@ html:not([data-projects="original"]) .visual-laptop > .visual-extra:nth-child(3)
 /* ---- A photograph in front of the recording ---- it lifts away as the recording's window rises into its place. */
 .project-cover { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 1.25rem; overflow: clip; transition: opacity 0.45s ease, visibility 0.45s; }
 .cover-photo { position: relative; width: auto; height: calc(var(--stage) - 2.5rem); max-width: 100%; border-radius: 0.9rem; object-fit: contain; box-shadow: 0 0 0 1px rgb(22 42 44 / 0.08), 0 24px 40px -22px rgb(var(--shadow-rgb) / 0.6); transition: transform 0.7s var(--ease); }
+/* The film lies exactly over the photograph, whose own width comes from its `sizes` in sections/projects.tsx. */
+.project-cover > * { grid-area: 1 / 1; }
+.cover-film:not(#x) { max-width: min(100%, 70vw); }
+@media (min-width: 48rem) { .cover-film:not(#x) { max-width: min(100%, 480px); } }
+.cover-film { aspect-ratio: 3 / 4; box-shadow: none; transition: opacity ease; pointer-events: none; }
 .project[data-cover] .project-stage { cursor: pointer; }
 .project[data-cover] .visual-laptop { transition: opacity 0.4s ease, transform 0.7s var(--ease); }
 .project[data-cover][data-preview="off"] .visual-laptop { opacity: 0; }

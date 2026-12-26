@@ -39,7 +39,7 @@
        to the edge of the screen, but the side that faces the words is always a share of the column, so the two cannot meet. */
     html[data-projects="morph"][data-projects] {
       .projects {
-        --way: 250svh; --col: calc(100vw - 2 * var(--pad)); --gap: clamp(2.75rem, 4vw, 4rem);
+        --way: 340svh; --col: calc(100vw - 2 * var(--pad)); --gap: clamp(2.75rem, 4vw, 4rem);
         --l0: calc(var(--pad) + 0.365 * var(--col)); --l1: calc(var(--pad) + 0.03 * var(--col)); --r1: calc(var(--pad) + 0.655 * var(--col)); --l3: calc(var(--pad) + 0.45 * var(--col)); --r4: calc(var(--pad) + 0.35 * var(--col)); --arch: calc(0.1575 * var(--col));
         --w0: inset(6.5rem 0rem 5.25rem var(--l0) round 2.5rem 0rem 0rem 2.5rem); --w1: inset(6.25rem var(--r1) 5.25rem var(--l1) round var(--arch) var(--arch) 2rem 2rem); --w2: inset(46svh 0rem 5.25rem 0rem round 0rem 0rem 0rem 0rem); --w3: inset(6.5rem var(--pad) 5.25rem var(--l3) round 2rem 11rem 2rem 2rem); --w4: inset(6.5rem var(--r4) 5.25rem 0rem round 0rem 2.5rem 11rem 0rem);
       }
@@ -53,12 +53,12 @@
       .project-item:nth-child(2) { --ix: -5vw; --ox: -3vw; --oy: -3svh; } .project-item:nth-child(3) { --ix: 0vw; --iy: 7svh; --ox: -4vw; } .project-item:nth-child(4) { --iy: -4svh; } .project-item:nth-child(5) { --ix: -5vw; }
       .project-stage > :is(.drift, .project-cover):not(#x) { animation-name: morph-media !important; }
       /* The words are gone before the window sets off, and come once it has arrived: it never passes over them. */
-      .project-item .project-body > *:not(#x) { animation-name: morph-words !important; animation-range: contain calc((var(--p) - 9.6 + var(--o, 0) * 0.45) * 1%) contain calc((var(--p) + 9.2) * 1%) !important; }
+      .project-item .project-body > *:not(#x) { animation-name: morph-words !important; animation-range: contain calc((var(--p) - 6.6 + var(--o, 0) * 0.35) * 1%) contain calc((var(--p) + 6.8) * 1%) !important; }
       /* The first project is already in the window when the page brings it in, and the last still is when it takes it away. */
       .project-item:nth-child(1) .project-stage > .drift:not(#x):not(#x) { animation-name: morph-media-out !important; } .project-item:nth-child(5) .project-stage > :is(.drift, .project-cover):not(#x):not(#x) { animation-name: morph-media-in !important; }
       .project-item:nth-child(1) .project-body > *:not(#x):not(#x) { animation-name: morph-words-out !important; } .project-item:nth-child(5) .project-body > *:not(#x):not(#x) { animation-name: morph-words-in !important; }
       /* The outline it has just left, following a moment behind. At rest the two are one. */
-      .projects::after { content: ""; grid-area: 1 / 1; position: sticky; top: 0; height: 100svh; z-index: -1; background: color-mix(in oklab, var(--accent) 24%, transparent); clip-path: var(--w0); animation: form-clip linear both; animation-timeline: --scene-way; animation-range: contain 1.1% contain 101.1%; }
+      .projects::after { content: ""; grid-area: 1 / 1; position: sticky; top: 0; height: 100svh; z-index: -1; background: color-mix(in oklab, var(--accent) 24%, transparent); clip-path: var(--w0); animation: form-clip linear both; animation-timeline: --scene-way; animation-range: contain 0.8% contain 100.8%; }
       .projects { isolation: isolate; }
       .project-item:nth-child(1) .project-stage .visual-laptop { width: min(90%, var(--stage) * 1.36); }
       .project-item:nth-child(2) .project-stage { padding: calc(var(--t) + 4.75rem) calc(var(--e) + 2rem) calc(var(--b) + 4.25rem) calc(var(--s) + 2rem); .drift { height: min(100cqh, 136cqw); } }
@@ -81,13 +81,14 @@
   }
 }
 
-/* Continuous Form: five rests with four journeys between them. A rest is 12.5% of the way long, a journey 11%. */
+/* Continuous Form: five rests with four journeys between them. A rest is 8.5% of the way long, a journey 15%.
+   The curve is the same in both directions and never steep: the window keeps pace with the scroll, down and up. */
 @keyframes form-clip {
-  0%, 9.25% { clip-path: var(--w0); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); }
-  20.25%, 32.75% { clip-path: var(--w1); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); }
-  43.75%, 56.25% { clip-path: var(--w2); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); }
-  67.25%, 79.75% { clip-path: var(--w3); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); }
-  90.75%, 100% { clip-path: var(--w4); }
+  0%, 7.25% { clip-path: var(--w0); animation-timing-function: cubic-bezier(0.4, 0.1, 0.6, 0.9); }
+  22.25%, 30.75% { clip-path: var(--w1); animation-timing-function: cubic-bezier(0.4, 0.1, 0.6, 0.9); }
+  45.75%, 54.25% { clip-path: var(--w2); animation-timing-function: cubic-bezier(0.4, 0.1, 0.6, 0.9); }
+  69.25%, 77.75% { clip-path: var(--w3); animation-timing-function: cubic-bezier(0.4, 0.1, 0.6, 0.9); }
+  92.75%, 100% { clip-path: var(--w4); }
 }
 @keyframes form-ground { 0%, 10% { background-color: var(--g0); } 18%, 33.5% { background-color: var(--g1); } 41.5%, 57% { background-color: var(--g2); } 65%, 80.5% { background-color: var(--g3); } 88.5%, 100% { background-color: var(--g4); } }
 /* The two pictures cross while the window is on its way, so it is never empty. */
