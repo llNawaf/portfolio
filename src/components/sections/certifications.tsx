@@ -2,13 +2,14 @@ import { BadgeCheck, LockKeyhole } from "lucide-react";
 import { SwapArrow } from "../arrow";
 import { getTranslations } from "next-intl/server";
 import { certifications, pick, sections, type Certification, type Locale } from "@/content/site";
+import { Arrangement, ArrangementItem, PickButton } from "../arrangement";
 import { CertificateViewer } from "../certificate-viewer";
-import { Reveal } from "../reveal";
+import { PointerLight } from "../pointer-light";
 import { Section } from "../section";
 
 function Seal({ cert, id }: { cert: Certification; id: string }) {
   return (
-    <svg viewBox="0 0 120 120" direction="ltr" aria-hidden className="size-20 shrink-0 text-ink-soft md:size-24">
+    <svg viewBox="0 0 120 120" direction="ltr" aria-hidden className="cert-seal">
       <defs>
         <path id={id} d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0" />
       </defs>
@@ -43,58 +44,50 @@ export async function Certifications({ locale }: { locale: Locale }) {
 
   return (
     <Section id="certifications" index="02" title={pick(sections.certifications.title, locale)} className="bg-bg-soft/60">
-      <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
+      <Arrangement kind="certs">
         {certifications.map((cert, i) => (
-          <Reveal
-            key={cert.issuer}
-            variant="scale"
-            delay={(i % 2) * 0.12}
-            // An odd last card sits centred under the others.
-            className={`h-full ${i === certifications.length - 1 && i % 2 === 0 ? "lg:col-span-2 lg:mx-auto lg:w-[calc(50%-0.75rem)]" : ""}`}
-          >
-            <article className="group sheen h-full rounded-[2rem] border border-line bg-surface p-2 shadow-soft transition-[transform,box-shadow] duration-700 ease-out-soft hover:shadow-lifted motion-safe:hover:-translate-y-1">
-              <div className="flex h-full flex-col rounded-[1.6rem] border border-line bg-[radial-gradient(120%_90%_at_100%_0%,var(--accent-soft),transparent_55%)] p-5 rtl:bg-[radial-gradient(120%_90%_at_0%_0%,var(--accent-soft),transparent_55%)] sm:p-7 md:p-9">
-                <div className="flex items-start justify-between gap-6">
+          <ArrangementItem key={cert.issuer} index={i} vt={`vt-cert-${i}`} reveal="cert" className="cert-item">
+            <article className="cert">
+              <PointerLight />
+              <div className="cert-inner">
+                <div className="cert-head">
                   <Seal cert={cert} id={`seal-${i}`} />
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1.5 text-[13px] font-semibold text-sage">
+                  <span className="cert-status">
                     <BadgeCheck className="size-4" strokeWidth={1.8} aria-hidden />
                     {t(cert.kind === "badge" ? "badgeEarned" : "certified")}
                   </span>
                 </div>
 
-                <p className="label mt-7">{cert.issuer}</p>
-                <h3 lang="en" className="display mt-2 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.15] text-ink text-balance">
-                  <bdi>{cert.name}</bdi>
-                </h3>
+                <div className="cert-title">
+                  <p className="label">{cert.issuer}</p>
+                  <h3 lang="en" className="display display-size">
+                    <bdi>{cert.name}</bdi>
+                  </h3>
+                </div>
 
-                <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-4">
+                <dl className="cert-meta">
                   {cert.details.map((d) => (
                     <div key={d.label.en}>
-                      <dt className="text-[13px] font-medium text-ink-faint">{pick(d.label, locale)}</dt>
-                      <dd className="mt-0.5 text-[15px] font-semibold text-ink">
+                      <dt>{pick(d.label, locale)}</dt>
+                      <dd>
                         <bdi>{pick(d.value, locale)}</bdi>
                       </dd>
                     </div>
                   ))}
                 </dl>
 
-                <div className="mt-7">
-                  <CertificateViewer
-                    image={cert.image}
-                    alt={pick(cert.imageAlt, locale)}
-                    openLabel={t("viewCertificate")}
-                    closeLabel={t("close")}
-                  />
+                <div className="cert-media">
+                  <CertificateViewer image={cert.image} alt={pick(cert.imageAlt, locale)} openLabel={t("viewCertificate")} closeLabel={t("close")} />
                 </div>
 
-                <div className="mt-auto pt-6">
+                <div className="cert-action">
                   {cert.credentialUrl ? (
                     <a
                       href={cert.credentialUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${t("verifyCredential")}: ${cert.name} (${t("newTab")})`}
-                      className="fill-btn inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-[14px] font-semibold text-ink transition-[color,border-color,transform] duration-500 ease-out-soft hover:border-ink hover:text-bg active:scale-[0.97]"
+                      className="verify press fill-btn inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-[14px] font-semibold text-ink hover:border-ink hover:text-bg"
                     >
                       {t("verifyCredential")}
                       <SwapArrow />
@@ -107,10 +100,11 @@ export async function Certifications({ locale }: { locale: Locale }) {
                   )}
                 </div>
               </div>
+              <PickButton index={i} name={cert.name} className="cert-pick" />
             </article>
-          </Reveal>
+          </ArrangementItem>
         ))}
-      </div>
+      </Arrangement>
     </Section>
   );
 }

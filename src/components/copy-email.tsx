@@ -21,7 +21,7 @@ export function CopyEmail({ email }: { email: string }) {
       }}
       aria-label={copied ? t("copied") : t("copy")}
       title={copied ? t("copied") : t("copy")}
-      className="grid size-11 shrink-0 place-items-center rounded-full border border-alabaster/20 text-alabaster/80 transition-colors duration-300 hover:border-alabaster/50 hover:text-alabaster"
+      className="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink-soft transition-colors duration-300 hover:border-ink hover:text-ink"
     >
       {copied ? <Check className="size-4" /> : <Copy className="size-4" strokeWidth={1.6} />}
       <span className="sr-only" aria-live="polite">

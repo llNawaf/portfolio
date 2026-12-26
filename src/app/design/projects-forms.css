@@ -1,0 +1,116 @@
+/* ==== Projects: Continuous Form ====
+   One window whose outline is tied to the scroll. It is never replaced: its edges travel over the work, which stays put.
+   Which part of the scroll belongs to which project is in design/project-places.ts; going straight from one project to another
+   is design/project-leap.ts, which plays towards the --w and --g values set here. */
+@media (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* ---- The two that are one window ---- */
+    html:is([data-projects="morph"])[data-projects] {
+      .projects { --g0: #dfe5dc; --g1: #ead5c5; --g2: #1b3436; --g3: #d3dcd3; --g4: #e6ddcd; --way: 420svh; }
+      &.dark .projects { --g0: #1f3a3c; --g1: #40291f; --g2: #2b4c4f; --g3: #24403f; --g4: #26383a; }
+      .projects::before { content: ""; grid-area: 1 / 1; position: sticky; top: 0; height: 100svh; z-index: 0; background: radial-gradient(70% 60% at 50% 20%, rgb(255 255 255 / 0.2), transparent) var(--g0); clip-path: var(--w0); animation: form-clip linear both, form-ground linear both; animation-timeline: --scene-way, --scene-way; animation-range: contain 0% contain 100%, contain 0% contain 100%; }
+      &.dark .projects::before { background-image: radial-gradient(70% 60% at 50% 20%, rgb(255 255 255 / 0.06), transparent); }
+      .project-item { z-index: 1; &.is-active { z-index: 2; } }
+      .project-item:nth-child(n) .project-stage { position: absolute; inset: 0; border-radius: 0; background: none !important; padding: calc(var(--t) + 2.25rem) calc(var(--e) + 2.5rem) calc(var(--b) + 2.25rem) calc(var(--s) + 2.5rem); clip-path: var(--w0); animation: form-clip linear both; animation-timeline: --scene-way; animation-range: contain 0% contain 100%; }
+      &[dir="rtl"] .project-item:nth-child(n) .project-stage { padding-inline: calc(var(--s) + 2.5rem) calc(var(--e) + 2.5rem); }
+      .project-item:not(.is-active) :is(.project-stage, .project-body) { pointer-events: none; }
+      .project-item:not(.is-active) :is(.preview-toggle, .preview-progress) { opacity: 0; visibility: hidden; }
+      .project-stage > :is(.drift, .project-cover):not(#x) { animation: form-media linear both !important; animation-timeline: --scene-way !important; animation-range: contain calc((var(--p) - var(--h)) * 1%) contain calc((var(--p) + var(--h)) * 1%) !important; }
+      .project-item .project-body > *:not(#x) { animation: form-words linear both !important; animation-timeline: --scene-way !important; animation-range: contain calc((var(--p) - 9.5 + var(--o, 0) * 0.5) * 1%) contain calc((var(--p) + 9.5 + var(--o, 0) * 0.25) * 1%) !important; }
+      /* On a direct way (project-leap.ts) the scroll lets go of them: Chrome keeps drawing a finished scroll animation over a running one. */
+      .projects[data-leap] :is(.project-stage > :is(.drift, .project-cover), .project-body > *):not(#x):not(#x):not(#x) { animation: none !important; }
+      .project-body { position: absolute; z-index: 3; padding: 0; margin: 0; animation: none !important; > :nth-child(2) { --o: 1; } > :nth-child(3) { --o: 2; } > :nth-child(4) { --o: 3; } }
+      .project:has(.preview-toggle) { .preview-toggle { bottom: calc(var(--b) + 1.1rem); inset-inline-end: calc(var(--e) + 1.4rem); } .preview-progress { inset-block: auto var(--b); inset-inline: calc(var(--s) + 2.5rem) calc(var(--e) + 2.5rem); } }
+      .project-item:nth-child(1) .project-stage { .visual-laptop { width: min(92%, var(--stage) * 1.5); } .visual-extra:nth-child(2) { width: 34%; top: -8%; inset-inline: auto -4%; } .visual-extra:nth-child(3) { width: 50%; bottom: -13%; inset-inline: -4% auto; } }
+      .project-head h3 { --size: clamp(2.1rem, 3.5vw, 3.5rem); line-height: 1.04; }
+      &[lang="ar"] .project-head h3 { --size: clamp(1.8rem, 2.9vw, 2.8rem); line-height: 1.35; }
+
+      /* The five names. The line under the present one is drawn by the scroll itself. */
+      .project-pick { position: absolute; z-index: 6; bottom: 1.35rem; left: calc(50% + (var(--k) - 2) * 8.25rem * var(--dir) - 3.75rem); width: 7.5rem; padding: 0.5rem 0 0.8rem; font-size: 0.8125rem; font-weight: 600; text-align: start; color: var(--ink-faint); transition: color 0.35s ease; &::before { content: attr(data-short); }
+        &::after { content: ""; position: absolute; inset: auto 0 0.3rem; height: 2px; border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) no-repeat, color-mix(in oklab, var(--ink) 20%, transparent); background-size: 0% 100%; background-position: 0 0; animation: form-line linear both; animation-timeline: --scene-way; animation-range: contain calc((var(--p) - 11.75) * 1%) contain calc((var(--p) + 11.75) * 1%); } &:hover { color: var(--ink); } }
+      &[dir="rtl"] .project-pick::after { background-position: 100% 0; }
+      .is-active .project-pick { color: var(--ink); }
+    }
+
+    html:is([data-projects="morph"])[data-projects] .project-item:nth-child(5) .preview-toggle:not(#x) { inset-inline: calc(var(--s) + 1.4rem) auto; }
+
+    /* ---- Continuous Form ----
+       Window and words are measured on one grid: --pad is where the page's column begins, --col is how wide it is. A window may run on
+       to the edge of the screen, but the side that faces the words is always a share of the column, so the two cannot meet. */
+    html[data-projects="morph"][data-projects] {
+      .projects {
+        --way: 250svh; --col: calc(100vw - 2 * var(--pad)); --gap: clamp(2.75rem, 4vw, 4rem);
+        --l0: calc(var(--pad) + 0.365 * var(--col)); --l1: calc(var(--pad) + 0.03 * var(--col)); --r1: calc(var(--pad) + 0.655 * var(--col)); --l3: calc(var(--pad) + 0.45 * var(--col)); --r4: calc(var(--pad) + 0.35 * var(--col)); --arch: calc(0.1575 * var(--col));
+        --w0: inset(6.5rem 0rem 5.25rem var(--l0) round 2.5rem 0rem 0rem 2.5rem); --w1: inset(6.25rem var(--r1) 5.25rem var(--l1) round var(--arch) var(--arch) 2rem 2rem); --w2: inset(46svh 0rem 5.25rem 0rem round 0rem 0rem 0rem 0rem); --w3: inset(6.5rem var(--pad) 5.25rem var(--l3) round 2rem 11rem 2rem 2rem); --w4: inset(6.5rem var(--r4) 5.25rem 0rem round 0rem 2.5rem 11rem 0rem);
+      }
+      &[dir="rtl"] .projects { --w0: inset(6.5rem var(--l0) 5.25rem 0rem round 0rem 2.5rem 2.5rem 0rem); --w1: inset(6.25rem var(--l1) 5.25rem var(--r1) round var(--arch) var(--arch) 2rem 2rem); --w3: inset(6.5rem var(--l3) 5.25rem var(--pad) round 11rem 2rem 2rem 2rem); --w4: inset(6.5rem 0rem 5.25rem var(--r4) round 2.5rem 0rem 0rem 11rem); }
+      .project-item:nth-child(1) { --t: 6.5rem; --e: 0rem; --b: 5.25rem; --s: var(--l0); --p: 3; }
+      .project-item:nth-child(2) { --t: 6.25rem; --e: var(--r1); --b: 5.25rem; --s: var(--l1); --p: 26.5; }
+      .project-item:nth-child(3) { --t: 46svh; --e: 0rem; --b: 5.25rem; --s: 0rem; --p: 50; }
+      .project-item:nth-child(4) { --t: 6.5rem; --e: var(--pad); --b: 5.25rem; --s: var(--l3); --p: 73.5; }
+      .project-item:nth-child(5) { --t: 6.5rem; --e: var(--r4); --b: 5.25rem; --s: 0rem; --p: 97; }
+      .project-item { --h: 15; --ix: 4vw; --ox: 4vw; --iy: 0svh; --oy: 0svh; --z: 0.95; }
+      .project-item:nth-child(2) { --ix: -5vw; --ox: -3vw; --oy: -3svh; } .project-item:nth-child(3) { --ix: 0vw; --iy: 7svh; --ox: -4vw; } .project-item:nth-child(4) { --iy: -4svh; } .project-item:nth-child(5) { --ix: -5vw; }
+      .project-stage > :is(.drift, .project-cover):not(#x) { animation-name: morph-media !important; }
+      /* The words are gone before the window sets off, and come once it has arrived: it never passes over them. */
+      .project-item .project-body > *:not(#x) { animation-name: morph-words !important; animation-range: contain calc((var(--p) - 9.6 + var(--o, 0) * 0.45) * 1%) contain calc((var(--p) + 9.2) * 1%) !important; }
+      /* The first project is already in the window when the page brings it in, and the last still is when it takes it away. */
+      .project-item:nth-child(1) .project-stage > .drift:not(#x):not(#x) { animation-name: morph-media-out !important; } .project-item:nth-child(5) .project-stage > :is(.drift, .project-cover):not(#x):not(#x) { animation-name: morph-media-in !important; }
+      .project-item:nth-child(1) .project-body > *:not(#x):not(#x) { animation-name: morph-words-out !important; } .project-item:nth-child(5) .project-body > *:not(#x):not(#x) { animation-name: morph-words-in !important; }
+      /* The outline it has just left, following a moment behind. At rest the two are one. */
+      .projects::after { content: ""; grid-area: 1 / 1; position: sticky; top: 0; height: 100svh; z-index: -1; background: color-mix(in oklab, var(--accent) 24%, transparent); clip-path: var(--w0); animation: form-clip linear both; animation-timeline: --scene-way; animation-range: contain 1.1% contain 101.1%; }
+      .projects { isolation: isolate; }
+      .project-item:nth-child(1) .project-stage .visual-laptop { width: min(90%, var(--stage) * 1.36); }
+      .project-item:nth-child(2) .project-stage { padding: calc(var(--t) + 4.75rem) calc(var(--e) + 2rem) calc(var(--b) + 4.25rem) calc(var(--s) + 2rem); .drift { height: min(100cqh, 136cqw); } }
+      &[dir="rtl"] .project-item:nth-child(2) .project-stage { padding-inline: calc(var(--s) + 2rem) calc(var(--e) + 2rem); }
+      .project-item:nth-child(3) .project-stage { padding-inline: calc(var(--pad) + 2rem); }
+
+      .project-head h3 { --size: clamp(2rem, 3.4vw, 3.15rem); }
+      .project-item:nth-child(1) .project-body { inset-inline-start: var(--pad); width: calc(0.365 * var(--col) - var(--gap)); inset-block: 6.5rem 5.25rem; justify-content: center; }
+      .project-item:nth-child(2) .project-body { inset-inline-start: calc(var(--pad) + 0.345 * var(--col) + var(--gap) * 1.35); width: min(0.655 * var(--col) - var(--gap) * 1.35, 42rem); inset-block: 6.5rem 5.25rem; justify-content: center; h3 { --size: clamp(2.6rem, 5.2vw, 5rem); } }
+      .project-item:nth-child(3) .project-body { inset-inline: var(--pad); top: 6.75rem; height: calc(46svh - 6.75rem - 2rem); display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1.05fr) minmax(0, 1fr); gap: 1rem 4rem; align-items: end; .project-desc, .project-tags, .project-link { margin: 0; padding: 0; } .project-link { justify-self: end; } }
+      .project-item:nth-child(4) .project-body { inset-inline-start: var(--pad); width: calc(0.45 * var(--col) - var(--gap)); inset-block: 6.5rem 5.25rem; justify-content: flex-end; padding-bottom: 0.5rem; }
+      .project-item:nth-child(5) .project-body { inset-inline-start: calc(var(--pad) + 0.65 * var(--col) + var(--gap)); inset-inline-end: var(--pad); inset-block: 6.5rem 5.25rem; justify-content: center; }
+      &[lang="ar"] .project-head h3 { --size: clamp(1.7rem, 2.8vw, 2.6rem); }
+      &[lang="ar"] .project-item:nth-child(2) h3 { --size: clamp(2.2rem, 4.2vw, 4.2rem); }
+    }
+
+    @media (max-width: 76rem), (max-height: 48rem) {
+      html:is([data-projects="morph"])[data-projects] { .project-item:nth-child(3) .visual-panel { zoom: 0.76; } .project-item:nth-child(2) h3 { --size: clamp(2rem, 4vw, 3.4rem); } }
+    }
+  }
+}
+
+/* Continuous Form: five rests with four journeys between them. A rest is 12.5% of the way long, a journey 11%. */
+@keyframes form-clip {
+  0%, 9.25% { clip-path: var(--w0); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); }
+  20.25%, 32.75% { clip-path: var(--w1); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); }
+  43.75%, 56.25% { clip-path: var(--w2); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); }
+  67.25%, 79.75% { clip-path: var(--w3); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); }
+  90.75%, 100% { clip-path: var(--w4); }
+}
+@keyframes form-ground { 0%, 10% { background-color: var(--g0); } 18%, 33.5% { background-color: var(--g1); } 41.5%, 57% { background-color: var(--g2); } 65%, 80.5% { background-color: var(--g3); } 88.5%, 100% { background-color: var(--g4); } }
+/* The two pictures cross while the window is on its way, so it is never empty. */
+@keyframes morph-media {
+  0% { opacity: 0; transform: translate(calc(var(--ix) * var(--dir)), var(--iy)) scale(var(--z)); animation-timing-function: cubic-bezier(0.3, 0.3, 0.3, 1); } 3% { opacity: 0; } 22% { opacity: 1; }
+  32%, 68% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.6, 0, 0.7, 0.7); } 78% { opacity: 1; } 97% { opacity: 0; }
+  100% { opacity: 0; transform: translate(calc(var(--ox) * var(--dir)), var(--oy)) scale(var(--z)); }
+}
+@keyframes morph-media-in {
+  0% { opacity: 0; transform: translate(calc(var(--ix) * var(--dir)), var(--iy)) scale(var(--z)); animation-timing-function: cubic-bezier(0.3, 0.3, 0.3, 1); } 3% { opacity: 0; } 22% { opacity: 1; }
+  32%, 100% { opacity: 1; transform: none; }
+}
+@keyframes morph-media-out {
+  0%, 68% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.6, 0, 0.7, 0.7); } 78% { opacity: 1; } 97% { opacity: 0; }
+  100% { opacity: 0; transform: translate(calc(var(--ox) * var(--dir)), var(--oy)) scale(var(--z)); }
+}
+@keyframes morph-words-in { 0% { opacity: 0; transform: translateY(1.75rem); } 26%, 100% { opacity: 1; transform: none; } }
+@keyframes morph-words-out { 0%, 77% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: translateY(-1.25rem); } }
+@keyframes morph-words { 0% { opacity: 0; transform: translateY(1.75rem); } 26%, 77% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: translateY(-1.25rem); } }
+@keyframes form-media {
+  0% { opacity: 0; transform: translate(calc(var(--ix) * var(--dir)), var(--iy)) scale(var(--z)); } 5% { opacity: 0; } 22% { opacity: 1; }
+  35%, 65% { opacity: 1; transform: none; } 78% { opacity: 1; } 95% { opacity: 0; }
+  100% { opacity: 0; transform: translate(calc(var(--ox) * var(--dir)), var(--oy)) scale(var(--z)); }
+}
+@keyframes form-words { 0% { opacity: 0; transform: translateY(2.25rem); } 27%, 73% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-1.75rem); } }
+@keyframes form-line { from { background-size: 0% 100%, 100% 100%; } 50%, to { background-size: 100% 100%, 100% 100%; } }

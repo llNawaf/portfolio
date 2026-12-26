@@ -1,16 +1,13 @@
-import { Activity, BarChart3, Cpu, FileCode, KeyRound, Network, ScanSearch, ShieldCheck, Users, Workflow } from "lucide-react";
+import { Activity, BarChart3, Cpu, KeyRound, Network, ScrollText, ShieldCheck } from "lucide-react";
 import type { SkillGlyph } from "@/content/site";
 import { BrandIcon } from "./icons";
 import { logos, type LogoName } from "./logos";
 
-const glyphs: Record<SkillGlyph, typeof Network> = {
-  network: Network,
+const glyphs: Record<SkillGlyph, typeof Cpu> = {
   key: KeyRound,
-  users: Users,
+  network: Network,
   activity: Activity,
-  scan: ScanSearch,
-  "file-code": FileCode,
-  workflow: Workflow,
+  logs: ScrollText,
   shield: ShieldCheck,
   chart: BarChart3,
   cpu: Cpu,
@@ -42,6 +39,8 @@ function brandVars(hex: string, twoTone = false): React.CSSProperties {
   const onDark = contrast(l, DARK_BG) >= 2;
   return {
     "--tech": hex,
+    // Text and icon on a full brand fill: whichever of white and pine reads better.
+    "--tech-on": contrast(l, 1) >= contrast(l, luminance("#162a2c")) ? "#ffffff" : "#162a2c",
     "--tech-icon": onLight ? hex : "var(--ink)",
     "--tech-icon-dark": onDark ? hex : "var(--ink)",
     "--tech-tint-dark": onDark ? hex : "var(--ink)",
@@ -86,8 +85,10 @@ export function TechTag({ label, logo, glyph, size = "md" }: { label: React.Reac
 
   return (
     <span data-concept={logo ? undefined : ""} style={style} className={`tech inline-flex items-center border border-line bg-bg font-medium ${s.tag}`}>
-      {icon}
-      {label}
+      <span className="tech-cap">
+        {icon}
+        <span className="tech-label">{label}</span>
+      </span>
     </span>
   );
 }

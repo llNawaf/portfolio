@@ -1,0 +1,64 @@
+/* A part's own values never reach the parts inside it. */
+@property --sx-dim { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --sx-from { syntax: "*"; inherits: false; }
+@property --sx-to { syntax: "*"; inherits: false; }
+
+@keyframes sx-in { from { opacity: var(--sx-dim, 0); transform: var(--sx-from, none); } }
+@keyframes sx-out { to { opacity: var(--sx-dim, 0); transform: var(--sx-to, none); } }
+/* A paragraph appears from its first line down, with a soft edge. */
+@keyframes sx-soft {
+  from { opacity: 0; transform: var(--sx-from); -webkit-mask: linear-gradient(#000 34%, transparent 66%) 0 100% / 100% 300% no-repeat; mask: linear-gradient(#000 34%, transparent 66%) 0 100% / 100% 300% no-repeat; }
+  to { -webkit-mask: linear-gradient(#000 34%, transparent 66%) 0 0 / 100% 300% no-repeat; mask: linear-gradient(#000 34%, transparent 66%) 0 0 / 100% 300% no-repeat; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- Shared ---- */
+  html:is([data-scroll-style="depthflow"]) {
+    --sx-u: 1;
+    /* From the reading edge. */
+    --sx-side: inset(-20% 100% -50% -5%);
+    --sx-wide: inset(-20% -5% -50% -5%);
+    &[dir="rtl"] { --sx-side: inset(-20% -5% -50% 100%); }
+    @media (max-width: 47.99rem) { --sx-u: 0.6; }
+    /* WebKit takes a moving part for a layout change and corrects the scroll position by the distance it moved. */
+    overflow-anchor: none;
+    body, #main { overflow-anchor: none; }
+    #main { overflow-x: clip; }
+    .project-body > :nth-child(1) { --sx-o: 0; } .project-body > :nth-child(2) { --sx-o: 1; } .project-body > :nth-child(3) { --sx-o: 2; } .project-body > :nth-child(4) { --sx-o: 3; }
+    .skill-list > :nth-child(1) { --sx-q: 0; } .skill-list > :nth-child(2) { --sx-q: 1; } .skill-list > :nth-child(3) { --sx-q: 2; } .skill-list > :nth-child(4) { --sx-q: 3; } .skill-list > :nth-child(5) { --sx-q: 4; } .skill-list > :nth-child(6) { --sx-q: 5; }
+    .contact-card > :last-child > :nth-child(1) { --sx-o: 0; } .contact-card > :last-child > :nth-child(2) { --sx-o: 1; } .contact-card > :last-child > :nth-child(3) { --sx-o: 2; } .contact-card > :last-child > :nth-child(4) { --sx-o: 3; } .contact-card > :last-child > :nth-child(5) { --sx-o: 4; }
+  }
+
+  @supports (animation-timeline: view()) {
+    html:is([data-scroll-style="depthflow"]) {
+      /* The page may end before a part near its foot has crossed the screen: these finish by the time their block is fully in. */
+      .contact-card { view-timeline: --sx-contact block; }
+      .contact-card > :last-child > * { animation: sx-in cubic-bezier(0.22, 0.8, 0.3, 1) both; animation-timeline: --sx-contact; animation-range: entry calc(28% + var(--sx-o) * 14%) entry calc(62% + var(--sx-o) * 14%); }
+      footer { overflow: clip; } /* its content waits lower down, and must not make the page longer */
+      footer > div { animation: sx-in cubic-bezier(0.22, 0.8, 0.3, 1) both; animation-timeline: view(); animation-range: entry 0% entry 88%; }
+      .hard-title { animation: sx-in cubic-bezier(0.22, 0.8, 0.3, 1) both; animation-timeline: view(); animation-range: entry 0% cover 20%; }
+      .project-body > * { animation: sx-in cubic-bezier(0.22, 0.8, 0.3, 1) both; animation-timeline: view(); animation-range: entry 0% cover 20%; }
+    }
+
+    /* What follows the scroll needs nothing to be waited for. */
+    html:is([data-scroll-style="depthflow"]) {
+      /* Even at first, soft at the end: a part is seen moving, not only arriving. */
+      --sx-ease: cubic-bezier(0.4, 0.2, 0.4, 1);
+      [data-reveal][data-reveal]:not([data-shown]) { opacity: 1; transform: none; filter: none; }
+      [data-reveal][data-reveal] { clip-path: none; transition-duration: 0s; transition-delay: 0s; }
+      .soft[data-reveal]:not([data-shown]) .soft-list li { opacity: 1; translate: none; }
+      [data-reveal="heading"][data-reveal]:not([data-shown]) :is(.heading-num, .heading-title) { opacity: 1; transform: none; }
+      [data-reveal="heading"][data-reveal]:not([data-shown]) .heading-line { transform: none; }
+      :is(.heading-index, [data-reveal="heading"] > div) { animation: sx-in var(--sx-ease) both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+      .about-body > * > * { animation: sx-in var(--sx-ease) both; animation-timeline: view(); animation-range: entry 0% cover 32%; }
+      :is(.soft-title, .soft-list li > *) { animation: sx-in var(--sx-ease) both; animation-timeline: view(); animation-range: entry 0% cover 20%; }
+      .project-zoom { animation: sx-in var(--sx-ease) both; animation-timeline: view(); animation-range: entry 0% cover 40%; --sx-dim: 1; }
+      #certifications .section-body { animation: sx-in var(--sx-ease) both; animation-timeline: view(); animation-range: entry 0% cover 44%; }
+      .skills-root { animation: sx-in var(--sx-ease) both; animation-timeline: view(); animation-range: entry 0% cover 46%; --sx-dim: 1; }
+      @media (max-width: 63.99rem) { .skills-root { animation-range: entry 0% cover 34%; } } /* taller than the screen there */
+      :is(#about, #certifications, #skills) > .section-inner { animation: sx-out linear both; animation-timeline: view(); animation-range: exit 50% exit 100%; }
+      /* Solid objects leave solid: a dark keyboard or a certificate fading out only looks washed. */
+      :is(#certifications, #skills) > .section-inner { --sx-dim: 1; }
+    }
+  }
+}

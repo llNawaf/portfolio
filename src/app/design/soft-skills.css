@@ -1,0 +1,36 @@
+/* ==== Soft skills ====
+   Above the technologies, in the same materials. Parts: .soft-title, .soft-list > li > .soft-num, .soft-icon, .soft-label. */
+.hard-title { margin: 4rem 0 1.4rem; }
+/* The two halves of the section, one step below its title. */
+:is(.soft-title, .hard-title) { font-family: var(--display-family); font-size: clamp(1.5rem, 2.3vw, 1.875rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.012em; color: var(--ink); }
+html[lang="ar"] :is(.soft-title, .hard-title) { font-size: clamp(1.3rem, 1.9vw, 1.5625rem); line-height: 1.5; letter-spacing: 0; }
+.soft-list { display: grid; margin-top: 1rem; }
+.soft-list li { position: relative; min-width: 0; }
+.soft-num { display: none; font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-text); }
+.soft-icon { flex: none; width: 1.25rem; height: 1.25rem; color: var(--accent-text); }
+.soft-label { font-size: 0.9375rem; font-weight: 600; line-height: 1.35; color: var(--ink); text-wrap: balance; }
+html[lang="ar"] .soft-label { line-height: 1.6; }
+
+/* One after another, once the group is on screen. */
+@media (prefers-reduced-motion: no-preference) {
+  .soft-list li { transition: opacity 0.5s ease-out calc(var(--wait, 0ms) + var(--s) * 55ms), translate 0.6s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--wait, 0ms) + var(--s) * 55ms); }
+  .soft:not([data-shown]) .soft-list li { opacity: 0; translate: 0 12px; }
+  .soft[data-quick] .soft-list li { transition-duration: 0.2s; transition-delay: 0s; }
+}
+
+/* ---- Grid ---- a small spread: the title beside six ruled cells. */
+html[data-soft="grid"] {
+  .soft { display: grid; gap: 1.25rem 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line-strong); }
+  /* The gaps show the ground behind the cells as hairlines; the outer edges are cropped away. */
+  .soft-list { grid-template-columns: 1fr 1fr; gap: 1px; margin: 0; overflow: clip; }
+  .soft-list li { display: flex; flex-direction: column; justify-content: space-between; gap: 1.1rem; min-height: 6.25rem; padding: 0.95rem 1rem; box-shadow: 0 0 0 1px var(--line); background: var(--bg); transition: background-color 0.35s ease; }
+  .soft-icon { transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1); }
+  .soft-list li::after { content: ""; position: absolute; top: 1.35rem; inset-inline-end: 1rem; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--accent); scale: 0; transition: scale 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
+  @media (min-width: 40rem) { .soft-list { grid-template-columns: repeat(3, 1fr); } .soft-list li { padding: 1.1rem 1.25rem; } }
+  @media (min-width: 64rem) { .soft { grid-template-columns: 14rem minmax(0, 1fr); } }
+  @media (hover: hover) {
+    .soft-list li:hover { background: var(--surface); }
+    .soft-list li:hover::after { scale: 1; }
+    @media (prefers-reduced-motion: no-preference) { .soft-list li:hover .soft-icon { transform: translateY(-3px); } }
+  }
+}

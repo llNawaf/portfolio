@@ -10,7 +10,9 @@
     "skip": "انتقل إلى المحتوى",
     "viewProjects": "استعرض المشاريع",
     "getInTouch": "تواصل معي",
-    "viewResume": "السيرة الذاتية",
+    "viewCv": "عرض السيرة الذاتية",
+    "cvTitle": "السيرة الذاتية",
+    "downloadPdf": "تحميل PDF",
     "menu": "القائمة",
     "openMenu": "افتح القائمة",
     "closeMenu": "أغلق القائمة",
@@ -44,6 +46,15 @@
     "rights": "جميع الحقوق محفوظة.",
     "scrollProgress": "تقدّم القراءة",
     "playPreview": "تشغيل المعاينة",
-    "stopPreview": "إيقاف المعاينة"
+    "stopPreview": "إيقاف المعاينة",
+    "spreadCards": "افرد البطاقات",
+    "gatherCards": "اجمع البطاقات",
+    "previous": "السابق",
+    "next": "التالي",
+    "pauseGallery": "إيقاف الحركة التلقائية",
+    "playGallery": "تشغيل الحركة التلقائية",
+    "showItem": "اعرض {name}",
+    "zoomIn": "تكبير الصفحة",
+    "zoomOut": "ملاءمة الصفحة"
   }
 }

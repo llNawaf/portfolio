@@ -1,22 +1,21 @@
 import { LockKeyhole } from "lucide-react";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { pick, projects, sections, tagIcons, type Locale, type Project } from "@/content/site";
+import { projectTabs } from "@/content/project-tabs";
+import { Arrangement, ArrangementItem, PickButton } from "../arrangement";
 import { SwapArrow } from "../arrow";
 import type { EventsLabels } from "../devices/events";
+import { BrandIcon } from "../icons";
 import { ProjectVisual } from "../devices/project-visual";
-import { Parallax } from "../parallax";
-import { PreviewCard, PreviewGroup, PreviewToggle } from "../preview";
-import { Reveal } from "../reveal";
+import { PreviewCard, PreviewGroup, PreviewProgress, PreviewToggle } from "../preview";
 import { Section } from "../section";
 import { TechTag } from "../tech-tag";
 
-/** Dark stages for the terminal-style visuals, warm linen for recordings. */
-const stage = (p: Project) =>
-  p.visual.kind === "terminal" || p.visual.kind === "events"
-    ? "bg-[radial-gradient(90%_70%_at_50%_0%,#2b4c4f_0%,#162a2c_70%)] dark:bg-[radial-gradient(90%_70%_at_50%_0%,#24403f_0%,#0f1f21_75%)]"
-    : "bg-[radial-gradient(90%_80%_at_50%_0%,var(--surface),var(--surface-2)_85%)]";
+/** Terminal-style visuals sit on a dark stage, recordings on warm linen. */
+const tone = (p: Project) => (p.visual.kind === "terminal" || p.visual.kind === "events" ? "dark" : "light");
 
-async function ProjectCard({ project, locale, featured }: { project: Project; locale: Locale; featured: boolean }) {
+async function ProjectCard({ project, locale }: { project: Project; locale: Locale }) {
   const t = await getTranslations("ui");
   const title = pick(project.title, locale);
   const eventsLabels: EventsLabels = {
@@ -29,48 +28,43 @@ async function ProjectCard({ project, locale, featured }: { project: Project; lo
   };
 
   return (
-    <PreviewCard
-      id={project.slug}
-      className={`project-card group relative flex h-full min-w-0 flex-col overflow-hidden rounded-[2rem] border border-line bg-surface shadow-soft transition-[transform,box-shadow,border-color] duration-700 ease-out-soft hover:border-line-strong hover:shadow-lifted motion-safe:hover:-translate-y-1.5 data-[preview=on]:border-line-strong data-[preview=on]:shadow-lifted ${
-        featured ? "lg:grid lg:grid-cols-[1.08fr_1fr]" : ""
-      }`}
-    >
-      <div
-        className={`relative flex items-center justify-center overflow-hidden ${stage(project)} ${
-          // Fixed heights for the smaller cards: the terminal and CloudTrail panels are a fixed size,
-          // and paired cards keep their text aligned.
-          featured ? "aspect-[16/12] py-10 lg:order-last lg:aspect-auto lg:min-h-[560px]" : "h-[23rem] py-8 sm:h-[25rem]"
-        } px-4`}
-      >
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-60 transition-opacity duration-700 [background-image:radial-gradient(var(--line)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)] previewing:opacity-90"
-        />
-        <Parallax distance={featured ? 18 : 14} className="flex size-full items-center justify-center">
-          <div className="flex size-full items-center justify-center transition-transform duration-[900ms] ease-out-soft motion-safe:previewing:scale-[1.035]">
-            <ProjectVisual project={project} locale={locale} featured={featured} eventsLabels={eventsLabels} />
+    <PreviewCard id={project.slug} className="project" cover={Boolean(project.cover)}>
+      <div className="project-stage" data-tone={tone(project)}>
+        <div aria-hidden className="project-dots" />
+        <div className="drift size-full">
+          <div className="project-zoom">
+            <ProjectVisual project={project} locale={locale} eventsLabels={eventsLabels} />
           </div>
-        </Parallax>
-        <PreviewToggle
-          play={t("playPreview")}
-          stop={t("stopPreview")}
-          tone={project.visual.kind === "terminal" || project.visual.kind === "events" ? "dark" : "light"}
-        />
+        </div>
+        {project.cover ? (
+          // Upright in a wide stage, and never cut off: the stage itself shows at the sides, as behind the phones.
+          <div className="project-cover">
+            <Image src={project.cover.image} alt={pick(project.cover.alt, locale)} sizes="(min-width: 768px) 480px, 70vw" quality={90} placeholder="blur" className="cover-photo" />
+          </div>
+        ) : null}
+        <PreviewProgress />
+        <PreviewToggle play={t("playPreview")} stop={t("stopPreview")} tone={tone(project)} />
       </div>
 
-      <div className={`flex flex-1 flex-col p-7 md:p-9 ${featured ? "lg:justify-center lg:p-14" : ""}`}>
-        <p className="label">{pick(project.meta, locale)}</p>
-        <h3
-          className={`display mt-3 text-ink text-balance ${
-            featured ? "text-[clamp(2rem,3.4vw,2.85rem)] leading-[1.08]" : "text-[clamp(1.6rem,2.4vw,2rem)] leading-[1.12]"
-          }`}
-        >
-          {title}
-        </h3>
-        <p className="ar-para mt-4 text-[16px] leading-relaxed text-ink-soft text-pretty">{pick(project.description, locale)}</p>
-        {project.note ? <p className="mt-3 text-[13.5px] text-ink-soft">{pick(project.note, locale)}</p> : null}
+      <div className="project-body">
+        <div className="project-head">
+          <p className="project-kind">
+            <span className="label">{pick(project.category, locale)}</span>
+            <span>{pick(project.meta, locale)}</span>
+          </p>
+          <h3 className="display display-size">{title}</h3>
+        </div>
+        <div className="project-desc">
+          <div className="project-what">
+            <p>{pick(project.brief.what, locale)}</p>
+          </div>
+          <div className="project-detail">
+            <p>{pick(project.brief.detail, locale)}</p>
+          </div>
+          {project.note ? <p className="project-note">{pick(project.note, locale)}</p> : null}
+        </div>
 
-        <ul className="mt-6 flex flex-wrap gap-1.5" dir="ltr">
+        <ul className="project-tags" dir="ltr">
           {project.tags.map((tag) => (
             <li key={tag}>
               <TechTag size="sm" label={tag} {...tagIcons[tag]} />
@@ -78,17 +72,19 @@ async function ProjectCard({ project, locale, featured }: { project: Project; lo
           ))}
         </ul>
 
-        <div className="mt-auto pt-8">
+        <div className="project-link">
           {project.github ? (
             <a
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${t("viewOnGithub")}: ${title} (${t("newTab")})`}
-              className="group/link inline-flex items-center gap-2.5 rounded-full text-[14.5px] font-medium text-ink"
+              className="repo-link press group/link inline-flex items-center gap-2.5 rounded-full text-[14.5px] font-semibold text-ink"
             >
+              <BrandIcon name="github" className="size-[17px]" />
               <span className="relative pb-0.5">
                 {t("viewOnGithub")}
+                <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-current opacity-25" />
                 <span
                   aria-hidden
                   className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-current transition-transform duration-500 ease-out-soft group-hover/link:scale-x-100 rtl:origin-right"
@@ -100,7 +96,7 @@ async function ProjectCard({ project, locale, featured }: { project: Project; lo
             </a>
           ) : (
             <p className="inline-flex items-center gap-2 text-[14px] text-ink-faint">
-              <LockKeyhole className="size-4" strokeWidth={1.6} />
+              <LockKeyhole className="size-4" strokeWidth={1.6} aria-hidden />
               {t("privateRepo")}
             </p>
           )}
@@ -111,22 +107,18 @@ async function ProjectCard({ project, locale, featured }: { project: Project; lo
 }
 
 export function Projects({ locale }: { locale: Locale }) {
-  const [first, ...rest] = projects;
   return (
     <Section id="projects" index="03" title={pick(sections.projects.title, locale)}>
       <PreviewGroup>
-        <div className="grid gap-6 md:gap-8 [&>*]:min-w-0">
-          <Reveal variant="rise">
-            <ProjectCard project={first} locale={locale} featured />
-          </Reveal>
-          <div className="grid gap-6 md:grid-cols-2 md:gap-8 [&>*]:min-w-0">
-            {rest.map((project, i) => (
-              <Reveal key={project.slug} variant="rise" delay={(i % 2) * 0.12} className="h-full">
-                <ProjectCard project={project} locale={locale} featured={false} />
-              </Reveal>
-            ))}
-          </div>
-        </div>
+        <Arrangement kind="projects" cover={pick(sections.projects.title, locale)}>
+          {projects.map((project, i) => (
+            // --i also sets how far down each card of the layered stack rests.
+            <ArrangementItem key={project.slug} index={i} vt={`vt-project-${i}`} className="project-item">
+              <ProjectCard project={project} locale={locale} />
+              <PickButton index={i} name={pick(project.title, locale)} short={pick(projectTabs[project.slug], locale)} className="project-pick" />
+            </ArrangementItem>
+          ))}
+        </Arrangement>
       </PreviewGroup>
     </Section>
   );

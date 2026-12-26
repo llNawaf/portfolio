@@ -18,7 +18,7 @@ export async function Footer({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <footer className="on-pine mt-16 bg-pine text-alabaster md:mt-20 dark:border-t dark:border-line dark:bg-[#091416]">
+    <footer className="on-pine mt-16 bg-pine text-alabaster md:mt-20 border-t border-transparent dark:border-line dark:bg-[#091416]">
       <div className={`${container} grid gap-5 py-7 sm:grid-cols-[1fr_auto_1fr] sm:items-center`}>
         <nav aria-label={t("footerNav")} className="sm:col-start-2 sm:row-start-1">
           <ul className="flex items-center gap-2">

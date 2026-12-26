@@ -17,6 +17,7 @@ npm install
 npm run dev        # http://localhost:3000 (redirects to /en)
 npm run lint       # type check
 npm run build && npm start
+npm run cv         # print scripts/cv/cv.html to the CV PDF, and its picture for the viewer
 ```
 
 ## Editing content
@@ -25,8 +26,9 @@ All text lives in `src/content/site.ts`. Each field has an `en` and an `ar` valu
 
 | What | Where |
 | --- | --- |
-| Name, headline, focus areas, hero cards, links | `profile` in `src/content/site.ts` |
+| Name, headline, hero cards, links | `profile` in `src/content/site.ts` |
 | About, skills, certifications, projects | `src/content/site.ts` |
+| CV, on the site and as PDF | `scripts/cv/cv.html`, then `npm run cv` |
 | Buttons and menu labels | `messages/en.json`, `messages/ar.json` |
 | Project screenshots | `src/assets/projects/` |
 | Certificate images | `src/assets/certificates/` |
@@ -35,7 +37,7 @@ All text lives in `src/content/site.ts`. Each field has an `en` and an `ar` valu
 
 - Projects appear in the order of the `projects` array, and the first one is shown large.
 - Before adding a certificate image, remove candidate IDs, verification codes and QR codes.
-- To show a résumé button, put the PDF in `public/` and set `profile.resumeUrl`.
+- The CV has one source, `scripts/cv/cv.html`. `npm run cv` (macOS with Chrome) writes `public/files/Nawaf-Almatrafi-CV.pdf` and draws the viewer's page from that PDF, so both languages show and download the same document. For a PDF made elsewhere, replace the file and run `npm run cv -- --keep-pdf`.
 
 ## Structure
 
@@ -52,4 +54,4 @@ Vercel builds `main` on every push. The site address used for canonical links an
 
 ## Credits
 
-Technology logos come from [Simple Icons](https://simpleicons.org) (CC0 1.0) and [Devicon](https://devicon.dev) (MIT, for the AWS and Oracle marks). The marks are trademarks of their owners and are used only to name the technologies. The fonts are Plus Jakarta Sans and IBM Plex Sans Arabic (SIL Open Font License), served through `next/font`.
+Technology logos come from [Simple Icons](https://simpleicons.org) (CC0 1.0) and [Devicon](https://devicon.dev) (MIT, for the AWS and Oracle marks). The marks are trademarks of their owners and are used only to name the technologies. The fonts are Plus Jakarta Sans, Playfair Display and Readex Pro (SIL Open Font License), served through `next/font`.

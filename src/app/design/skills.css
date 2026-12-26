@@ -1,0 +1,9 @@
+/* ==== Skills ====
+   Parts: .skill-group > .skill-title + .skill-list > li > .tech > .tech-cap (icon, .tech-label). */
+.skills { display: grid; gap: 1rem; }
+.skill-group { position: relative; min-width: 0; }
+.skill-title { font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+html[lang="ar"] .skill-title { letter-spacing: 0; }
+.skill-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+.tech-cap { display: inline-flex; align-items: center; gap: inherit; }
+.skill-open { display: none; }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { Playfair_Display, Plus_Jakarta_Sans, Readex_Pro } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -7,6 +7,7 @@ import { Providers } from "@/components/providers";
 import { Splash, SPLASH_SCRIPT } from "@/components/splash";
 import { pick, profile, type Locale } from "@/content/site";
 import { routing } from "@/i18n/routing";
+import { attributes, SHIPPED } from "@/design/config";
 import { siteUrl } from "@/lib/site-url";
 import "../globals.css";
 
@@ -24,12 +25,11 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
   display: "swap",
 });
-// Arabic: IBM Plex Sans Arabic (SIL Open Font License), the face Thmanyah sets its site in.
-// Arabic subset only, so Latin words inside Arabic text keep Plus Jakarta Sans.
-const plexArabic = IBM_Plex_Sans_Arabic({
+// Arabic: Readex Pro (SIL Open Font License), a variable font, so one file covers every weight.
+// It leads the font stack on the Arabic page, so technical terms there are set in Readex Pro too.
+const readex = Readex_Pro({
   subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plex-arabic",
+  variable: "--font-readex",
   display: "swap",
   // The layout is shared by both locales, so a preload here would make the English page
   // download Arabic files it never uses.
@@ -53,7 +53,7 @@ export const viewport: Viewport = {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: requested } = await params;
   const locale: Locale = requested === "ar" ? "ar" : "en";
-  const title = `${pick(profile.name, locale)} | ${profile.title[locale][1]}`;
+  const title = `${pick(profile.name, locale)} | ${profile.title[locale].join("")}`;
   const description = pick(profile.description, locale);
   return {
     metadataBase: new URL(siteUrl),
@@ -80,20 +80,22 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   setRequestLocale(locale);
 
   const fonts = [jakarta.variable];
-  fonts.push(locale === "ar" ? plexArabic.variable : playfair.variable);
+  fonts.push(locale === "ar" ? readex.variable : playfair.variable);
 
   return (
-    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={fonts.join(" ")} suppressHydrationWarning>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={fonts.join(" ")} {...attributes(SHIPPED)} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
       </head>
       <body className="min-h-dvh overflow-x-clip">
         <Splash />
         <noscript>
-          <style>{"[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}"}</style>
+          <style>{"[data-reveal],.soft-list li{opacity:1!important;transform:none!important;translate:none!important;clip-path:none!important;filter:none!important}"}</style>
         </noscript>
         <NextIntlClientProvider>
-          <Providers>{children}</Providers>
+          <Providers>
+            {children}
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

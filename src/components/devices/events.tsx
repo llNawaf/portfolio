@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cloudtrailEvaluation as evaluation, pick, sampleEvents, type Locale } from "@/content/site";
 import { usePreview } from "../preview";
 
@@ -20,7 +20,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 function EventsView({ run, reduce }: { run: number; reduce: boolean }) {
   return (
     <div className="font-mono text-[10.5px] sm:text-[11.5px]">
-      <div className="grid grid-cols-[6.4rem_minmax(0,1fr)_4.2rem] gap-3 px-3 pb-2 text-white/30 sm:grid-cols-[7rem_8.6rem_minmax(0,1fr)_4.2rem]">
+      <div className="grid grid-cols-[6.4rem_minmax(0,1fr)_4.2rem] gap-3 px-3 pb-2 text-white/60 sm:grid-cols-[7rem_8.6rem_minmax(0,1fr)_4.2rem]">
         <span>eventName</span>
         <span>eventSource</span>
         <span className="hidden truncate sm:block">userIdentity.type</span>
@@ -87,7 +87,7 @@ function EvaluationView({ run, reduce, labels, locale }: { run: number; reduce: 
           </motion.li>
         ))}
       </ol>
-      <p className="mt-2 font-sans text-[10.5px] leading-snug text-white/45" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <p className="mt-2 font-sans text-[10.5px] leading-snug text-white/60" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
         {labels.workflow[2]}
       </p>
 
@@ -139,7 +139,9 @@ function EvaluationView({ run, reduce, labels, locale }: { run: number; reduce: 
 export function EventsPanel({ labels, locale }: { labels: EventsLabels; locale: Locale }) {
   // At rest: the still classified table. Previewed: rows arrive and are labelled, then the
   // evaluation view follows, in turns; leaving returns to the still table.
-  const { active } = usePreview();
+  const { active, report, once, finish } = usePreview();
+  const end = useRef({ once, finish });
+  end.current = { once, finish };
   const reduce = !active;
   const [view, setView] = useState<"events" | "evaluation">("events");
   const [run, setRun] = useState(0);
@@ -152,13 +154,26 @@ export function EventsPanel({ labels, locale }: { labels: EventsLabels; locale: 
   }, [active]);
 
   useEffect(() => {
-    if (!active || manual) return;
+    if (!active) return;
+    // A tab chosen by hand stops the sequence, so there is no progress to show.
+    if (manual) return report(null);
     const id = window.setTimeout(() => {
+      if (view === "evaluation" && end.current.once) return end.current.finish();
       setView((v) => (v === "events" ? "evaluation" : "events"));
       setRun((r) => r + 1);
     }, VIEW_MS);
-    return () => window.clearTimeout(id);
-  }, [active, manual, view]);
+    const since = performance.now();
+    let frame = 0;
+    const read = () => {
+      report(((view === "events" ? 0 : 1) + Math.min(1, (performance.now() - since) / VIEW_MS)) / 2);
+      frame = requestAnimationFrame(read);
+    };
+    read();
+    return () => {
+      window.clearTimeout(id);
+      cancelAnimationFrame(frame);
+    };
+  }, [active, manual, view, report]);
 
   const pickView = (v: typeof view) => {
     setManual(true);
@@ -177,7 +192,7 @@ export function EventsPanel({ labels, locale }: { labels: EventsLabels; locale: 
               aria-pressed={view === v}
               onClick={() => pickView(v)}
               className={`relative rounded-full px-2.5 py-1 text-[11px] transition-colors duration-300 active:scale-[0.97] ${
-                view === v ? "text-[#f1ebe0]" : "text-white/45 hover:text-white/75"
+                view === v ? "text-[#f1ebe0]" : "text-white/60 hover:text-white/85"
               }`}
             >
               {view === v ? (

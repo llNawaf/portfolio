@@ -1,25 +1,43 @@
 import { about, pick, sections, type Locale } from "@/content/site";
+import { HeadingReveal } from "../heading-reveal";
 import { Reveal } from "../reveal";
-import { Section } from "../section";
+import { container } from "../ui";
+
+/** An opening statement, a supporting paragraph, then one or two more. Layouts read the number from data-count. */
+function Body({ paragraphs }: { paragraphs: string[] }) {
+  return (
+    <div className="about-body" data-count={paragraphs.length}>
+      {paragraphs.map((text, i) => (
+        <Reveal key={i} i={i + 1} vt={`vt-about-${i}`}>
+          <p className={i === 0 ? "lead" : i === 1 ? "ar-para support" : "ar-para"}>
+            <span className="ink">{text}</span>
+          </p>
+        </Reveal>
+      ))}
+    </div>
+  );
+}
 
 export function About({ locale }: { locale: Locale }) {
   return (
-    <Section id="about" index="01" title={pick(sections.about.title, locale)} layout="split">
-      <div className="space-y-6 lg:pt-12">
-        {about.map((p, i) => (
-          <Reveal key={i} delay={0.1 + i * 0.1}>
-            <p
-              className={
-                i === 0
-                  ? "text-[clamp(1.15rem,2vw,1.4rem)] font-semibold leading-[1.6] text-ink text-pretty rtl:font-medium rtl:leading-[1.75]"
-                  : "ar-para text-[17px] leading-[1.8] text-ink-soft text-pretty"
-              }
-            >
-              {pick(p, locale)}
-            </p>
-          </Reveal>
-        ))}
+    <section id="about" aria-labelledby="about-title" className="section">
+      <div className={`${container} section-inner about-grid`}>
+        <div className="about-head" data-vt="vt-about-head">
+          {/* Two wordings; the heading's treatment (data-about-head, hero-lab.css) shows one of them. */}
+          <HeadingReveal
+            id="about"
+            index="01"
+            word={pick(sections.about.title, locale)}
+            title={
+              <>
+                <span className="about-name">{pick(sections.about.title, locale)}</span>
+                <span className="about-lead">{pick(sections.about.lead, locale)}</span>
+              </>
+            }
+          />
+        </div>
+        <Body paragraphs={about.map((p) => pick(p, locale))} />
       </div>
-    </Section>
+    </section>
   );
 }

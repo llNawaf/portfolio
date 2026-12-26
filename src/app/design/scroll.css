@@ -1,0 +1,22 @@
+html[data-parallax="gentle"] { --par: 1; }
+@media (max-width: 47.99rem) { html[data-parallax] { --par: 0.6; } }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(html[data-scroll-mode="premium"]) .about-body .ink {
+      background: linear-gradient(var(--ink-now), var(--ink-now)) no-repeat 0 0 / 0% 100%, linear-gradient(var(--ink-wait), var(--ink-wait));
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      --ink-now: var(--ink); --ink-wait: color-mix(in oklab, var(--ink) 56%, var(--bg));
+      animation: take-ink linear both; animation-timeline: view(); animation-range: entry 60% cover 52%;
+    }
+    :is(html[data-scroll-mode="premium"])[dir="rtl"] .about-body .ink { background-position: 100% 0, 0 0; }
+    /* Layouts that position these parts themselves keep still. */
+    html:is([data-certs="podium"]) .cert-item .cert { animation-name: none; }
+    html:is([data-skills="milled"]) .skill-group { animation: none; }
+  }
+}
+@keyframes take-ink { to { background-size: 100% 100%, 100% 100%; } }
+@keyframes layer { from { transform: translateY(var(--travel)); } to { transform: translateY(calc(var(--travel) * -1)); } }
+@keyframes recede { to { transform: scale(0.93); opacity: 0.25; } }
+@keyframes curtain { from { clip-path: inset(0 7% 0 7% round 3rem 3rem 0 0); } to { clip-path: inset(0 0 0 0 round 0); } }
+@keyframes held { to { transform: translateY(32vh); } }

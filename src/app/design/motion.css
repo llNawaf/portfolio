@@ -1,0 +1,108 @@
+/* ==== Motion system ====
+   One row of values per style; intensity scales distance and time. Every component reads these
+   variables, so a style changes the whole site at once. JavaScript values: src/design/motion.ts. */
+html {
+  --dir: 1;
+  --mi: 1;
+  --mt: 1;
+  /* Scroll controls: distance, time, stagger, parallax, scroll-linked strength (scroll.css). */
+  --r-dist: 1;
+  --r-time: 1;
+  --r-stagger: 1;
+  --par: 1;
+  --link: 0;
+  --spring: linear(0, 0.054, 0.179, 0.335, 0.494, 0.639, 0.761, 0.858, 0.93, 0.98, 1.011, 1.029, 1.037, 1.038, 1.035, 1.03, 1.024, 1.018, 1.012, 1.008, 1.004, 1.002, 1, 0.999, 1);
+  --move: cubic-bezier(0.77, 0, 0.175, 1);
+}
+html[dir="rtl"] { --dir: -1; }
+
+html {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --m-enter: 900ms; --m-dist: 26px; --m-stagger: 95ms; --m-hover: 450ms; --m-lift: 4px; --m-zoom: 0.035; --m-depth: 16px; --m-morph: 620ms; --m-dialog: 480ms;
+}
+html[data-motion="fluid"] {
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --m-enter: 720ms; --m-dist: 34px; --m-stagger: 60ms; --m-hover: 420ms; --m-lift: 5px; --m-zoom: 0.045; --m-depth: 22px; --m-morph: 540ms; --m-dialog: 420ms;
+}
+
+/* ---- Scroll reveals ----
+   [data-reveal] is hidden until it first enters the screen (components/reveal.tsx), then stays.
+   --i is the item's place in its group; later items close up on each other. */
+[data-reveal] {
+  --wait: calc(var(--i, 0) * var(--m-stagger) * var(--r-stagger));
+  --enter: calc(var(--m-enter) * var(--mt) * var(--r-time));
+  --far: calc(var(--m-dist) * var(--mi) * var(--r-dist));
+  opacity: 0;
+  clip-path: inset(-6rem);
+  transition:
+    opacity calc(var(--enter) * 0.7) ease-out var(--wait),
+    transform var(--enter) var(--ease) var(--wait),
+    clip-path var(--enter) var(--ease) var(--wait),
+    filter calc(var(--enter) * 0.8) ease-out var(--wait);
+}
+[data-reveal][data-shown] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-scroll="drift"] [data-reveal]:not([data-shown]) { transform: translateX(calc(var(--far) * -1.3 * var(--dir))); }
+
+  /* Certificates have their own entrance, and move beyond their own box in the deck. */
+  html[data-cert-in] [data-reveal="cert"]:not([data-shown]) { filter: none; opacity: 0; transform: none; }
+  html[data-cert-in="hang"] [data-reveal="cert"] { transform-origin: 50% -2rem; }
+  html[data-cert-in="hang"] [data-reveal="cert"]:not([data-shown]) { transform: rotate(calc(3.2deg * var(--mi) * var(--dir))) translateY(-10px); }
+  .cert-shot { transition: clip-path calc(var(--enter, 900ms) * 1.15) var(--move) calc(var(--wait, 0ms) + 120ms); clip-path: inset(0 0 0 0 round 0.5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { transition: opacity 0.3s ease-out; clip-path: none; }
+}
+
+html [data-reveal="cert"][data-reveal] { clip-path: none; }
+
+/* Scrolled past quickly: straight to the point. */
+[data-reveal][data-quick] { --wait: 0ms; --enter: 260ms; }
+
+/* Section heading: number, line, then the title out of its mask. */
+[data-reveal="heading"] { opacity: 1; transform: none !important; clip-path: none !important; filter: none !important; }
+.heading-num, .heading-line, .heading-title { transition: opacity calc(var(--m-enter) * 0.7 * var(--mt)) ease-out, transform calc(var(--m-enter) * var(--mt)) var(--ease); }
+.heading-line { transform-origin: left; transition-delay: 80ms; }
+[dir="rtl"] .heading-line { transform-origin: right; }
+.heading-title { transition-delay: 60ms; }
+[data-reveal="heading"]:not([data-shown]) :is(.heading-num, .heading-title) { opacity: 0; }
+[data-reveal="heading"]:not([data-shown]) .heading-line { transform: scaleX(0); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-scroll="still"]) [data-reveal="heading"]:not([data-shown]) .heading-title { transform: translateY(105%); }
+}
+
+/* Scroll-linked drift for project visuals, off the main thread. Browsers without scroll-driven
+   animations simply show the visual at rest. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .drift { animation: drift linear both; animation-timeline: view(); }
+  }
+}
+@keyframes drift {
+  from { transform: translateY(calc(var(--m-depth) * var(--mi) * var(--par))); }
+  to { transform: translateY(calc(var(--m-depth) * var(--mi) * var(--par) * -1)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .enter { animation: enter-up calc(var(--m-enter) * 0.9 * var(--mt)) var(--ease) var(--d, 0s) both; }
+}
+@keyframes enter-up { from { opacity: 0; transform: translateY(calc(14px * var(--mi))); } }
+
+/* ---- Leaving for the other language ---- */
+html.leaving :is(main, footer) { opacity: 0; transform: translateY(6px); transition: opacity 0.2s ease-out, transform 0.2s ease-out; }
+html.leaving[data-motion="fluid"] :is(main, footer) { transform: translateX(calc(-18px * var(--dir))); }
+@media (prefers-reduced-motion: reduce) { html.leaving :is(main, footer) { opacity: 1; transform: none; } }
+
+/* ---- Morphs between layouts (src/design/morph.ts) ---- */
+/* Only the morph moves: entrances and hovers settle at once, so the pictures it takes are final. */
+html.morphing main * { transition: none !important; }
+html.morphing::view-transition-group(*) { animation-duration: calc(var(--m-morph) * var(--mt)); animation-timing-function: var(--ease); }
+html.morphing::view-transition-old(*),
+html.morphing::view-transition-new(*) { animation-duration: calc(var(--m-morph) * 0.6); height: 100%; width: 100%; object-fit: cover; object-position: top; overflow: clip; }
+html.morphing::view-transition-old(.card), html.morphing::view-transition-new(.card) { border-radius: 1.6rem; }
+html.morphing::view-transition-old(root), html.morphing::view-transition-new(root) { animation: none; }
+
+/* ---- Press feedback, everywhere ---- */
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button).press { transition-property: transform, background-color, border-color, color, box-shadow; transition-duration: 160ms, 300ms, 300ms, 300ms, 300ms; transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+  :is(a, button).press:active { transform: scale(0.97); }
+}

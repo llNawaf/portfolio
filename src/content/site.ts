@@ -11,7 +11,9 @@ import hmsPoster from "@/assets/previews/hms.jpg";
 import ivPoster from "@/assets/previews/iv.jpg";
 import jurahArPoster from "@/assets/previews/jurah-ar.jpg";
 import jurahEnPoster from "@/assets/previews/jurah-en.jpg";
-import jurahHealth from "@/assets/projects/jurah-health.png";
+import jurahHealthAr from "@/assets/projects/jurah-health-ar.jpg";
+import jurahHealthEn from "@/assets/projects/jurah-health-en.jpg";
+import ivPrototype from "@/assets/projects/smart-iv-prototype.jpg";
 import type { LogoName } from "@/components/logos";
 
 export type Locale = "en" | "ar";
@@ -25,21 +27,20 @@ export const pick = (value: MaybeText, locale: Locale) => (typeof value === "str
 /* Profile and hero                                                    */
 /* ------------------------------------------------------------------ */
 
-export type HeroIcon = "shield" | "workflow" | "server" | "terminal";
 export type FactIcon = "university" | "degree" | "calendar" | "location";
 
 export const profile = {
   name: { en: "Nawaf Almatrafi", ar: "نواف المطرفي" },
+  /** The direction, under the name. In three parts so the hero can set the joining word differently. */
   title: {
-    en: ["IT Student", "Cloud Security & DevSecOps"],
-    ar: ["طالب تقنية معلومات", "الأمن السحابي وDevSecOps"],
+    en: ["Cloud Security", " & ", "DevSecOps"],
+    ar: ["الأمن السحابي", " و", "DevSecOps"],
   },
-  focus: [
-    { icon: "shield", label: { en: "Cloud Security", ar: "أمن السحابة" } },
-    { icon: "workflow", label: "DevSecOps" },
-    { icon: "server", label: { en: "Cloud Infrastructure", ar: "البنية التحتية السحابية" } },
-    { icon: "terminal", label: { en: "Linux & Automation", ar: "Linux والأتمتة" } },
-  ] as { icon: HeroIcon; label: MaybeText }[],
+  /** What that means in practice, beneath it. The middle part is the path itself, which the hero underlines. */
+  path: {
+    en: ["I secure the path from ", "git\u00a0push to a running service", "."],
+    ar: ["أؤمّن الطريق من ", "git\u00a0push إلى خدمة تعمل", "."],
+  },
   facts: [
     {
       icon: "university",
@@ -56,8 +57,6 @@ export const profile = {
     github: "https://github.com/llNawaf",
     gitlab: "https://gitlab.com/llNawaf",
   },
-  /** Put a PDF in /public and set its path here (for example "/resume.pdf") to show the résumé button. */
-  resumeUrl: "",
   /** Used for search engines and link previews. */
   description: {
     en: "IT student at the Islamic University of Madinah focused on cloud security, DevSecOps and cloud infrastructure.",
@@ -70,7 +69,8 @@ export const profile = {
 /* ------------------------------------------------------------------ */
 
 export const sections = {
-  about: { title: { en: "About Me", ar: "نبذة عني" } },
+  // `lead`: the longer wording used by one of the heading treatments (data-about-head="worded").
+  about: { title: { en: "About Me", ar: "نبذة عني" }, lead: { en: "What I work on", ar: "ما أعمل عليه" } },
   skills: { title: { en: "Skills & Technologies", ar: "المهارات والتقنيات" } },
   certifications: { title: { en: "Certifications", ar: "الشهادات" } },
   projects: { title: { en: "Featured Projects", ar: "أبرز المشاريع" } },
@@ -87,19 +87,24 @@ export const sections = {
 /* About                                                               */
 /* ------------------------------------------------------------------ */
 
+/** In reading order: the opening statement, who is behind it, the practical work, and what it is for. */
 export const about: Text[] = [
   {
-    en: "Information Technology student focused on Cloud Security and DevSecOps, with a cybersecurity foundation backed by CompTIA Security+.",
+    en: "Focused on making infrastructure and application delivery more secure and reliable through Cloud Security and DevSecOps practices.",
+    ar: "أركز على جعل البنية التحتية وعمليات نشر التطبيقات أكثر أمانًا وموثوقية، من خلال أمن السحابة وممارسات DevSecOps.",
+  },
+  {
+    en: "An Information Technology student at the Islamic University of Madinah, with a cybersecurity foundation backed by CompTIA Security+ and a growing focus on securing cloud environments and infrastructure.",
     // U+200E keeps the "+" attached to "Security" inside the Arabic sentence.
-    ar: "طالب تقنية معلومات يركز على الأمن السحابي وDevSecOps، مع أساس معرفي في الأمن السيبراني مدعوم بشهادة CompTIA Security+\u200E.",
+    ar: "طالب تقنية معلومات في الجامعة الإسلامية بالمدينة المنورة، مع أساس معرفي في الأمن السيبراني تدعمه شهادة CompTIA Security+\u200E، واهتمام بتأمين البيئات السحابية والبنية التحتية.",
   },
   {
-    en: "Hands-on experience in Linux, Docker, cloud fundamentals, secure application deployment, and CI/CD automation through technical projects and practical labs.",
-    ar: "خبرة تطبيقية من خلال المشاريع والمختبرات التقنية في أنظمة Linux وDocker وأساسيات الحوسبة السحابية والنشر الآمن للتطبيقات وأتمتة عمليات CI/CD.",
+    en: "Hands-on project work includes containerizing and deploying applications with Docker and NGINX, building GitLab CI/CD pipelines, and integrating secret and dependency scanning, access-control tests, and service health checks.",
+    ar: "تشمل المشاريع التطبيقية بناء وتشغيل تطبيقات باستخدام Docker وNGINX، وإعداد مسارات CI/CD عبر GitLab، ودمج فحوصات الأسرار والتبعيات واختبارات التحكم بالوصول وفحوصات صحة الخدمات.",
   },
   {
-    en: "Focused on supporting secure and reliable infrastructure, strengthening access controls, reducing security risks and misconfigurations, and automating repetitive operational tasks to improve deployment efficiency and system reliability.",
-    ar: "التركيز على دعم البنية التحتية الآمنة والموثوقة، وتعزيز ضوابط الوصول، وتقليل المخاطر الأمنية وأخطاء الإعدادات، وأتمتة المهام التشغيلية المتكررة لتحسين كفاءة النشر وموثوقية الأنظمة.",
+    en: "These efforts aim to help engineering teams reduce configuration errors, improve deployment reliability, and gain clearer operational visibility through repeatable, security-conscious workflows.",
+    ar: "يركز هذا العمل على مساعدة فرق التقنية في تقليل أخطاء الإعداد، وتحسين موثوقية النشر، ورفع وضوح حالة الأنظمة من خلال عمليات أكثر أمانًا وقابلية للتكرار.",
   },
 ];
 
@@ -108,88 +113,79 @@ export const about: Text[] = [
 /* ------------------------------------------------------------------ */
 
 /** Generic icons for concepts that have no product logo (shown in the site's accent colour). */
-export type SkillGlyph = "network" | "key" | "users" | "activity" | "scan" | "file-code" | "workflow" | "shield" | "chart" | "cpu";
+export type SkillGlyph = "key" | "network" | "activity" | "logs" | "shield" | "chart" | "cpu";
 
 export type Skill = { label: MaybeText; logo?: LogoName; glyph?: SkillGlyph };
-export type SkillGroup = { id: string; title: Text; layout: "half" | "full"; items: Skill[] };
+export type SkillGroup = { id: string; title: Text; items: Skill[] };
+
+export const skillsTitle: Text = { en: "Technical Skills", ar: "المهارات التقنية" };
 
 /**
- * Each entry is backed by a project, lab or certification.
- * AWS is listed as CloudTrail because that is the AWS work on record (log analysis).
+ * The CV's hard skills, with the programming languages beside them. Titles that repeat a group (Cloud Security, DevSecOps,
+ * CI/CD) are the groups themselves. Pipeline Security stands for the secret-scan and dependency-audit jobs in both
+ * deployment labs; the access-control work is told in its project.
  */
 export const skillGroups: SkillGroup[] = [
   {
     id: "cloud",
-    title: { en: "Cloud & Infrastructure", ar: "السحابة والبنية التحتية" },
-    layout: "half",
+    title: { en: "Cloud Security & Infrastructure", ar: "أمن السحابة والبنية التحتية" },
     items: [
       { label: "AWS CloudTrail", logo: "aws" },
       { label: "Oracle Cloud Infrastructure (OCI)", logo: "oracle" },
-      { label: { en: "Cloud Networking", ar: "الشبكات السحابية" }, glyph: "network" },
-    ],
-  },
-  {
-    id: "security",
-    title: { en: "Security", ar: "الأمن" },
-    layout: "half",
-    items: [
       { label: { en: "Identity & Access Management (IAM)", ar: "إدارة الهوية والوصول (IAM)" }, glyph: "key" },
-      { label: { en: "Role-Based Access Control (RBAC)", ar: "التحكم في الوصول حسب الدور (RBAC)" }, glyph: "users" },
+      { label: { en: "Cloud Networking", ar: "شبكات السحابة" }, glyph: "network" },
       { label: { en: "Security Monitoring", ar: "المراقبة الأمنية" }, glyph: "activity" },
-      { label: { en: "Security Scanning", ar: "الفحص الأمني" }, glyph: "scan" },
+      { label: { en: "Log Analysis", ar: "تحليل السجلات" }, glyph: "logs" },
     ],
   },
   {
-    id: "devops",
-    title: { en: "DevOps & CI/CD", ar: "DevOps وCI/CD" },
-    layout: "half",
+    id: "delivery",
+    title: { en: "DevSecOps & Deployment", ar: "DevSecOps والنشر" },
     items: [
+      { label: "GitLab CI/CD", logo: "gitlab" },
+      { label: "GitLab Runner", logo: "gitlab" },
+      { label: { en: "Pipeline Security", ar: "أمن مسارات النشر" }, glyph: "shield" },
       { label: "Docker", logo: "docker" },
       { label: "Docker Compose", logo: "docker" },
-      { label: "CI/CD", glyph: "workflow" },
-      { label: "Git", logo: "git" },
-      { label: "GitLab", logo: "gitlab" },
-      { label: "GitHub", logo: "github" },
-      { label: "GitLab Runner", logo: "gitlab" },
       { label: "NGINX", logo: "nginx" },
     ],
   },
   {
-    id: "linux",
-    title: { en: "Linux & Automation", ar: "Linux والأتمتة" },
-    layout: "half",
+    id: "systems",
+    title: { en: "Systems & Tools", ar: "الأنظمة والأدوات" },
     items: [
       { label: "Linux", logo: "linux" },
       { label: "Bash", logo: "gnubash" },
-      { label: { en: "Shell Scripting", ar: "برمجة Shell النصية" }, glyph: "file-code" },
+      { label: "Git", logo: "git" },
     ],
   },
   {
     id: "programming",
-    title: { en: "Programming & Databases", ar: "البرمجة وقواعد البيانات" },
-    layout: "full",
+    title: { en: "Programming", ar: "لغات البرمجة" },
     items: [
-      { label: "Java", logo: "java" },
       { label: "Python", logo: "python" },
+      { label: "Java", logo: "java" },
       { label: "JavaScript", logo: "javascript" },
-      { label: "PHP", logo: "php" },
-      { label: "Flutter", logo: "flutter" },
-      { label: "Node.js", logo: "nodedotjs" },
-      { label: "MySQL", logo: "mysql" },
     ],
   },
 ];
 
+export type SoftSkillIcon = "search" | "notes" | "ownership" | "verify" | "radar" | "team";
+
+/**
+ * Each one can be pointed to: causes traced in both labs' READMEs, tests and measured results (including the poor ones),
+ * published limitations, maintained repositories, and leading the Jurah team.
+ */
 export const softSkills = {
-  title: { en: "Professional Strengths", ar: "نقاط القوة المهنية" },
+  title: { en: "Soft Skills", ar: "نقاط القوة المهنية" },
   items: [
-    { en: "Root Cause Analysis", ar: "تحليل الأسباب الجذرية" },
-    { en: "Technical Documentation", ar: "التوثيق التقني" },
-    { en: "Ownership & Accountability", ar: "تحمل المسؤولية" },
-    { en: "Self-Directed Learning", ar: "التعلم الذاتي" },
-    { en: "Risk Awareness", ar: "الوعي بالمخاطر" },
-    { en: "Team Leadership", ar: "قيادة الفريق" },
-  ] as Text[],
+    { icon: "search", label: { en: "Root Cause Analysis", ar: "تحليل الأسباب الجذرية" } },
+    { icon: "radar", label: { en: "Risk Awareness", ar: "الوعي بالمخاطر" } },
+    { icon: "verify", label: { en: "Evidence-Based Verification", ar: "التحقق بالأدلة" } },
+    { icon: "notes", label: { en: "Technical Documentation", ar: "التوثيق التقني" } },
+    { icon: "ownership", label: { en: "Ownership & Accountability", ar: "تحمل المسؤولية" } },
+    { icon: "team", label: { en: "Team Leadership", ar: "قيادة الفريق" } },
+  ] as { icon: SoftSkillIcon; label: Text }[],
 };
 
 /** Icons for the technology tags on project cards (same component and hover as the skills). */
@@ -304,7 +300,7 @@ export const certifications: Certification[] = [
 export type Preview = { src: string; poster: StaticImageData };
 
 export type ProjectVisual =
-  | { kind: "phones"; video: Record<Locale, Preview>; back: StaticImageData; alt: Text }
+  | { kind: "phones"; video: Record<Locale, Preview>; back: Record<Locale, StaticImageData>; alt: Text }
   | { kind: "laptop"; video: Preview; alt: Text; overlay?: "pipeline" | "hardware" }
   | { kind: "terminal" }
   | { kind: "events" };
@@ -312,24 +308,35 @@ export type ProjectVisual =
 export type Project = {
   slug: string;
   title: Text;
-  /** A short line above the title: team or attribution. */
+  /** The kind of project, above the title. */
+  category: Text;
+  /** Beside the category: team or attribution. */
   meta: Text;
   description: Text;
+  /** The same facts for a glance: what it is, then the detail that matters. */
+  brief: { what: Text; detail: Text };
   /** A discreet line under the description, e.g. what the preview recording shows. */
   note?: Text;
   tags: string[];
   github?: string;
   visual: ProjectVisual;
+  /** A photograph shown first; the recording takes its place while it plays. */
+  cover?: { image: StaticImageData; alt: Text };
 };
 
 export const projects: Project[] = [
   {
     slug: "hospital-devsecops",
     title: { en: "HospitalMS DevSecOps Deployment Lab", ar: "معمل DevSecOps لنشر نظام إدارة المستشفى" },
+    category: { en: "DevSecOps Lab", ar: "معمل DevSecOps" },
     meta: { en: "Open-source app · deployment and security", ar: "تطبيق مفتوح المصدر · النشر والأمن" },
     description: {
-      en: "Containerized and automated the deployment of an existing open-source Laravel hospital system with Docker, NGINX, MySQL and GitLab CI/CD, fixed an admin access-control vulnerability, and reduced production dependency advisories from 122 to 0.",
-      ar: "شغّلت نظام مستشفى مفتوح المصدر مبنيًا بـ Laravel في حاويات، وأتمتُّ نشره باستخدام Docker وNGINX وMySQL وGitLab CI/CD، وأصلحت ثغرة في صلاحيات لوحة الإدارة، وخفّضت تنبيهات اعتماديات الإنتاج من 122 إلى صفر.",
+      en: "An open-source hospital management system, packaged with Docker Compose, MySQL and NGINX and deployed through GitLab CI/CD. I built the containers and the pipeline, fixed the problems that appeared on Linux, and closed a flaw that let any signed-in user open the admin panel.",
+      ar: "نظام مفتوح المصدر لإدارة المستشفيات، يعمل عبر Docker Compose وMySQL وNGINX ويُنشر من خلال GitLab CI/CD. أعددت الحاويات ومسار النشر، وعالجت المشكلات التي ظهرت على Linux، وأغلقت ثغرة كانت تتيح لأي مستخدم مسجَّل فتح لوحة الإدارة.",
+    },
+    brief: {
+      what: { en: "An open-source hospital system that runs in containers and deploys through GitLab CI/CD.", ar: "نظام مستشفى مفتوح المصدر، يعمل داخل حاويات ويُنشر عبر GitLab CI/CD." },
+      detail: { en: "I built the containers and the pipeline, and closed a flaw that let any signed-in user open the admin panel.", ar: "أعددت الحاويات ومسار النشر، وأغلقت ثغرة كانت تتيح لأي مستخدم مسجَّل فتح لوحة الإدارة." },
     },
     tags: ["Docker", "NGINX", "MySQL", "GitLab CI/CD", "Laravel", "Linux"],
     github: "https://github.com/llNawaf/hospital-management-devsecops-lab",
@@ -347,31 +354,41 @@ export const projects: Project[] = [
   {
     slug: "jurah",
     title: { en: "Jurah: Medication Tracking App", ar: "جرعة: تطبيق متابعة الأدوية" },
+    category: { en: "Mobile Application", ar: "تطبيق جوال" },
     meta: { en: "Team project · Team leader", ar: "مشروع جماعي · قائد الفريق" },
     description: {
-      en: "A medication tracking and care coordination app with three roles (patients, providers and caregivers) covering daily dose tracking, appointments and missed-dose alerts. Its data access rules are covered by 12 automated tests on a local Supabase stack.",
-      ar: "تطبيق لمتابعة الأدوية وتنسيق الرعاية بثلاثة أدوار: المريض ومقدّم الرعاية الصحية والمرافق، ويشمل تسجيل الجرعات اليومية والمواعيد وتنبيهات الجرعات الفائتة. وتغطي 12 حالة اختبار آلية قواعدَ الوصول إلى البيانات على بيئة Supabase محلية.",
+      en: "A medication app built with Flutter and Supabase. Patients follow their daily doses and record health readings, and their care provider can see how well they are keeping to the plan. I led the team, matched the data models to our design, and added tests for who can see a patient's records.",
+      ar: "تطبيق أدوية مبني بـ Flutter وSupabase. يتابع المريض جرعاته اليومية ويسجل قراءاته الصحية، ويرى مقدم الرعاية مدى التزامه بالخطة. قدت الفريق، وطابقت نماذج البيانات مع تصميمنا، وأضفت اختبارات لصلاحيات الاطلاع على سجلات المريض.",
+    },
+    brief: {
+      what: { en: "Helps patients keep to their medication, and lets their care provider follow how it is going.", ar: "يساعد المرضى على الالتزام بأدويتهم، ويتيح لمقدم الرعاية متابعة ذلك." },
+      detail: { en: "I led the team, matched the data models to our design, and added tests for who can see a patient's records.", ar: "قدت الفريق، وطابقت نماذج البيانات مع تصميمنا، وأضفت اختبارات لصلاحيات الاطلاع على سجلات المريض." },
     },
     tags: ["Flutter", "Supabase", "PostgreSQL", "Row Level Security"],
     github: "https://github.com/llNawaf/JurahProject",
     visual: {
       kind: "phones",
-      // Recorded from the app's web build on a local Supabase stack with demo data.
+      // The app's web build in its own Dark Mode, recorded with demo data served locally.
       video: { en: { src: "jurah-en", poster: jurahEnPoster }, ar: { src: "jurah-ar", poster: jurahArPoster } },
-      back: jurahHealth,
+      back: { en: jurahHealthEn, ar: jurahHealthAr },
       alt: {
-        en: "Recording of the Jurah patient app with demo data: today's doses, health, weekly report and appointments",
-        ar: "تسجيل لتطبيق جرعة ببيانات تجريبية: جرعات اليوم والصحة والتقرير الأسبوعي والمواعيد",
+        en: "Recording of the Jurah patient app in dark mode with demo data: a dose marked as taken, health, weekly report and appointments",
+        ar: "تسجيل لتطبيق جرعة في الوضع الداكن ببيانات تجريبية: تحديد جرعة كمأخوذة والصحة والتقرير الأسبوعي والمواعيد",
       },
     },
   },
   {
     slug: "nodejs-deployment",
     title: { en: "Node.js CI/CD Deployment Lab", ar: "معمل نشر Node.js عبر CI/CD" },
+    category: { en: "Backend & CI/CD", ar: "تطوير خلفي وCI/CD" },
     meta: { en: "Tutorial API · deployment and tests", ar: "واجهة من درس تعليمي · النشر والاختبارات" },
     description: {
-      en: "Built an automated deployment workflow for a containerized Node.js API with GitLab CI/CD, NGINX and MySQL, with database-aware health checks and six integration tests that run through NGINX.",
-      ar: "بنيت مسار نشر آليًا لواجهة Node.js برمجية تعمل في حاويات، باستخدام GitLab CI/CD وNGINX وMySQL، مع فحوص صحة تتحقق من قاعدة البيانات، وستة اختبارات تكامل تمر عبر NGINX.",
+      en: "A small Express.js API for practising the whole path from a code push to a running service, with Docker Compose, MySQL, NGINX and GitLab CI/CD. I built the containers, the pipeline and six integration tests. A release fails if the new version cannot reach its database.",
+      ar: "واجهة برمجية صغيرة بـ Express.js للتدرّب على المسار كاملًا، من رفع الكود إلى تشغيل الخدمة، باستخدام Docker Compose وMySQL وNGINX وGitLab CI/CD. أعددت الحاويات ومسار النشر وستة اختبارات تكامل. ويفشل النشر إذا تعذّر على النسخة الجديدة الوصول إلى قاعدة بياناتها.",
+    },
+    brief: {
+      what: { en: "A small Express.js API for practising the whole path from a code push to a running service.", ar: "واجهة برمجية صغيرة بـ Express.js للتدرّب على المسار كاملًا، من رفع الكود إلى تشغيل الخدمة." },
+      detail: { en: "I built the containers, the pipeline and six integration tests. A release fails if it cannot reach its database.", ar: "أعددت الحاويات ومسار النشر وستة اختبارات تكامل. ويفشل النشر إذا تعذّر الوصول إلى قاعدة البيانات." },
     },
     tags: ["Node.js", "Express.js", "Docker", "NGINX", "MySQL", "GitLab CI/CD"],
     github: "https://github.com/llNawaf/nodejs-deployment-lab",
@@ -380,10 +397,15 @@ export const projects: Project[] = [
   {
     slug: "cloudtrail-ml",
     title: { en: "AWS CloudTrail Security ML Project", ar: "مشروع تعلّم آلي لأمن سجلات AWS CloudTrail" },
+    category: { en: "Cloud Security & Machine Learning", ar: "أمن السحابة والتعلم الآلي" },
     meta: { en: "Team project · data preparation", ar: "مشروع جماعي · تجهيز البيانات" },
     description: {
-      en: "A machine learning workflow that classifies AWS CloudTrail events as normal or attack-related, developed on 4,216 labelled events with a class-balanced logistic regression and evaluated once on a separate test set of 24,087 events.",
-      ar: "مسار تعلّم آلي يصنّف أحداث AWS CloudTrail إلى أحداث عادية وأخرى مرتبطة بهجمات، طُوّر على 4,216 حدثًا مصنّفًا باستخدام انحدار لوجستي متوازن الفئات، ثم قُيّم مرة واحدة على مجموعة اختبار مستقلة من 24,087 حدثًا.",
+      en: "A university project that tests whether a single AWS CloudTrail event can be recognized as part of an attack. I explored and prepared the data. The model did well in validation but missed most attacks in new data, and the project shows why.",
+      ar: "مشروع جامعي يختبر إمكانية التعرّف على الهجوم من حدث واحد في سجلات AWS CloudTrail. تولّيت استكشاف البيانات وتجهيزها. كانت نتائج النموذج جيدة في مرحلة التحقق، لكنه لم يكتشف معظم الهجمات في البيانات الجديدة، ويوضح المشروع السبب.",
+    },
+    brief: {
+      what: { en: "Tests whether a single AWS CloudTrail event can be recognized as part of an attack.", ar: "يختبر إمكانية التعرّف على الهجوم من حدث واحد في سجلات AWS CloudTrail." },
+      detail: { en: "I explored and prepared the data. The model did well in validation but missed most attacks in new data, and the project shows why.", ar: "تولّيت استكشاف البيانات وتجهيزها. نجح النموذج في مرحلة التحقق، لكنه لم يكتشف معظم الهجمات في البيانات الجديدة، ويوضح المشروع السبب." },
     },
     tags: ["Python", "scikit-learn", "AWS CloudTrail", "Data Analysis"],
     github: "https://github.com/llNawaf/cloudtrail-attack-classification",
@@ -392,16 +414,22 @@ export const projects: Project[] = [
   {
     slug: "smart-iv",
     title: { en: "Smart IV Bag Monitoring System", ar: "نظام مراقبة أكياس المحاليل الوريدية" },
+    category: { en: "IoT Project", ar: "مشروع إنترنت الأشياء" },
     meta: { en: "Academic prototype · not a medical device", ar: "نموذج أكاديمي · ليس جهازًا طبيًا" },
     description: {
-      en: "An IoT prototype with a four-bed monitoring dashboard: one bed reads a real ESP32 weight sensor and drip sensor, three are simulated, and a disconnected sensor is flagged instead of being reported as zero.",
-      ar: "نموذج أولي لإنترنت الأشياء بلوحة مراقبة لأربعة أسرّة: سرير يقرأ حساس وزن حقيقيًا متصلًا بـ ESP32 وحساس قطرات، وثلاثة أسرّة محاكاة، ويُعلَّم الحساس المفصول بدل أن تُعرض قراءته صفرًا.",
+      en: "A prototype that weighs an IV bag and shows how much fluid is left on a four-bed dashboard. I connected a load cell and a drip sensor, through an ESP32 and an Arduino, to a dashboard that flags low fluid and stopped flow.",
+      ar: "نموذج يزن كيس المحلول ويعرض كمية السائل المتبقية على لوحة متابعة لأربعة أسرّة. ربطت حساس الوزن وحساس القطرات، عبر ESP32 وArduino، بلوحة تنبّه عند انخفاض السائل أو توقف التدفق.",
+    },
+    brief: {
+      what: { en: "Shows how much fluid is left in an IV bag on a four-bed dashboard.", ar: "يعرض كمية السائل المتبقية في كيس المحلول على لوحة متابعة لأربعة أسرّة." },
+      detail: { en: "I connected the weight and drip sensors to a dashboard that flags low fluid and stopped flow.", ar: "ربطت حساس الوزن وحساس القطرات بلوحة تنبّه عند انخفاض السائل أو توقف التدفق." },
     },
     note: {
-      en: "The preview recording uses simulated data.",
-      ar: "يستخدم تسجيل المعاينة بيانات محاكاة.",
+      en: "One bed reads real sensors and three are simulated. The recording uses simulated data, and the alerts were tested in simulation.",
+      ar: "سرير واحد يقرأ حساسات حقيقية، وثلاثة أسرّة محاكاة. بيانات التسجيل محاكاة، واختُبرت التنبيهات بالمحاكاة.",
     },
     tags: ["ESP32", "HX711", "Arduino", "FastAPI", "React"],
+    github: "https://github.com/llNawaf/smart-iv-monitor",
     visual: {
       kind: "laptop",
       // Recorded in simulation mode at the simulator's own drain speed setting: Bed 04 drains into
@@ -412,6 +440,13 @@ export const projects: Project[] = [
         ar: "تسجيل للوحة الأسرّة في وضع المحاكاة: مستويات الأكياس تنخفض، وسرير يتحوّل إلى انخفاض السائل، وسرير متوقف يُستأنف من صفحته",
       },
       overlay: "hardware",
+    },
+    cover: {
+      image: ivPrototype,
+      alt: {
+        en: "Photograph of the working prototype: an IV bag hanging from the load cell, a laser and sensor on the frame, the wired ESP32 and Arduino boards, and the monitoring dashboard on a laptop",
+        ar: "صورة للنموذج أثناء عمله: كيس محلول معلّق بحساس الوزن، وليزر ومستشعر على الهيكل، ولوحتا ESP32 وArduino موصولتان، ولوحة المراقبة على شاشة حاسوب",
+      },
     },
   },
 ];

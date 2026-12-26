@@ -1,0 +1,47 @@
+html:is([data-nav-style="veil"]) {
+  .nav-glass:not(.nav-menu) { position: relative; }
+  .nav-under { display: none; }
+  .nav-link::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+    opacity: 0;
+    transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (hover: hover) {
+    .nav-link:not([aria-current]):hover::before { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nav-link::before { transform: scale(0.9, 0.8); }
+    .nav-link:hover::before { transform: none; }
+  }
+}
+
+/* ---- Soft Veil ---- the blur belongs to the page's upper edge and fades out below the bar. There is little colour in it: what
+   passes behind is softened and drawn towards the page's own tone, so the links stay readable over a dark card or a picture. */
+html[data-nav-style="veil"] {
+  --veil: blur(18px) saturate(1.5) contrast(0.5) brightness(1.32);
+  .nav-bar::before, .nav-bar::after { content: ""; position: absolute; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+  .nav-bar::before {
+    inset: 0 0 -1.9rem;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--bg) 56%, transparent) 30%, color-mix(in oklab, var(--bg) 26%, transparent));
+    -webkit-backdrop-filter: var(--veil);
+    backdrop-filter: var(--veil);
+    -webkit-mask: linear-gradient(180deg, #000 64%, rgb(0 0 0 / 0.72) 76%, transparent);
+    mask: linear-gradient(180deg, #000 64%, rgb(0 0 0 / 0.72) 76%, transparent);
+  }
+  /* The edge: a hairline that is strongest under the links and gone before the sides of the page. */
+  .nav-bar::after { inset: auto max(var(--gutter), calc((100vw - 76rem) / 2 + var(--gutter))) -0.35rem; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--ink) 13%, transparent) 22%, color-mix(in oklab, var(--ink) 13%, transparent) 78%, transparent); }
+  .nav-bar:has(.nav-glass[data-glass="on"])::before, .nav-bar:has(.nav-glass[data-glass="on"]):not([data-open])::after { opacity: 1; }
+  .nav-glass:not(.nav-menu)[data-glass="on"] {
+    --glass: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .nav-mark { inset: auto calc(50% - 9px) 0.1rem; height: 2px; background: var(--accent); }
+  .nav-link::before { background: color-mix(in oklab, var(--ink) 7%, transparent); }
+}
+html.dark[data-nav-style="veil"] { --veil: blur(18px) saturate(1.6) contrast(0.68) brightness(0.5); }

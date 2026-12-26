@@ -9,8 +9,10 @@
   "ui": {
     "skip": "Skip to content",
     "viewProjects": "View Projects",
-    "getInTouch": "Get in Touch",
-    "viewResume": "View résumé",
+    "getInTouch": "Contact",
+    "viewCv": "View CV",
+    "cvTitle": "Curriculum vitae",
+    "downloadPdf": "Download PDF",
     "menu": "Menu",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
@@ -44,6 +46,15 @@
     "rights": "All rights reserved.",
     "scrollProgress": "Reading progress",
     "playPreview": "Play preview",
-    "stopPreview": "Stop preview"
+    "stopPreview": "Stop preview",
+    "spreadCards": "Spread the cards",
+    "gatherCards": "Gather the cards",
+    "previous": "Previous",
+    "next": "Next",
+    "pauseGallery": "Pause the automatic movement",
+    "playGallery": "Start the automatic movement",
+    "showItem": "Show {name}",
+    "zoomIn": "Enlarge the page",
+    "zoomOut": "Fit the page"
   }
 }

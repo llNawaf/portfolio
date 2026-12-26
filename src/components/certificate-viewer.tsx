@@ -46,7 +46,8 @@ export function CertificateViewer({ image, alt, openLabel, closeLabel }: Props) 
       d.close();
     };
     d.addEventListener("animationend", done, { once: true });
-    window.setTimeout(() => d.open && done(), 420);
+    // In case the animation is interrupted. Longer than any motion style's closing time.
+    window.setTimeout(() => d.open && done(), 520);
   };
 
   return (
@@ -57,20 +58,13 @@ export function CertificateViewer({ image, alt, openLabel, closeLabel }: Props) 
         onClick={open}
         aria-haspopup="dialog"
         aria-label={`${openLabel}: ${alt}`}
-        className="group/cert relative block w-full overflow-hidden rounded-2xl border border-line bg-surface-2/70 p-3 text-start transition-[border-color,box-shadow] duration-500 ease-out-soft hover:border-line-strong hover:shadow-soft active:scale-[0.995] sm:p-4"
+        className="cert-open"
       >
-        <span className="relative block aspect-[16/11] overflow-hidden rounded-lg">
-          <Image
-            src={image}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 520px, 90vw"
-            placeholder="blur"
-            className="object-contain transition-transform duration-[900ms] ease-out-soft motion-safe:group-hover/cert:scale-[1.045]"
-          />
+        <span className="cert-shot" style={{ "--ar": `${image.width} / ${image.height}`, "--ratio": image.width / image.height } as React.CSSProperties}>
+          <Image src={image} alt="" fill sizes="(min-width: 1024px) 600px, 90vw" placeholder="blur" className="object-contain" />
         </span>
-        <span className="absolute bottom-5 end-5 inline-flex items-center gap-1.5 rounded-full bg-ink/85 px-3 py-1.5 text-[12.5px] font-semibold text-bg opacity-90 backdrop-blur transition-[opacity,transform,background-color] duration-500 ease-out-soft group-hover/cert:bg-ink group-hover/cert:opacity-100 motion-safe:group-hover/cert:-translate-y-0.5 sm:bottom-6 sm:end-6">
-          <Maximize2 className="size-3.5 transition-transform duration-500 ease-out-soft motion-safe:group-hover/cert:scale-110" strokeWidth={2} aria-hidden />
+        <span className="cert-zoom">
+          <Maximize2 className="size-3.5" strokeWidth={2} aria-hidden />
           {openLabel}
         </span>
       </button>

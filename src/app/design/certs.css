@@ -1,0 +1,55 @@
+/* ==== Certifications ====
+   Parts: .cert-head (seal, status), .cert-title, .cert-meta,
+   .cert-media (certificate, opens the viewer), .cert-action. */
+.certs { display: grid; gap: 1.5rem; }
+.cert-item { min-width: 0; }
+.cert { position: relative; height: 100%; border: 1px solid var(--line); border-radius: 1.75rem; background: var(--surface); box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04), 0 12px 32px -12px rgb(var(--shadow-rgb) / 0.12); transition: transform var(--m-hover) var(--ease), box-shadow var(--m-hover) var(--ease); }
+.cert-inner { display: flex; flex-direction: column; height: 100%; padding: 1.25rem; }
+.cert-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.cert-seal { width: 5rem; height: 5rem; flex: none; color: var(--ink-soft); }
+.cert-status { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 99px; background: var(--sage-soft); padding: 0.375rem 0.75rem; font-size: 0.8125rem; font-weight: 600; color: var(--sage); white-space: nowrap; }
+.cert-title h3 { --size: 1.45rem; margin-top: 0.35rem; line-height: 1.18; color: var(--ink); text-wrap: balance; }
+.cert-meta { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; }
+.cert-meta dt { font-size: 0.8125rem; font-weight: 500; color: var(--ink-faint); }
+.cert-meta dd { margin-top: 0.1rem; font-size: 0.9375rem; font-weight: 600; color: var(--ink); }
+/* The certificate keeps its own proportions: no letterboxing, nothing cropped. */
+.cert-open { position: relative; display: block; width: 100%; border-radius: 1.1rem; background: var(--surface-2); padding: 0.75rem; text-align: start; transition: background-color var(--m-hover) ease, box-shadow var(--m-hover) var(--ease); }
+.cert-shot { position: relative; display: block; width: 100%; aspect-ratio: var(--ar); overflow: clip; border-radius: 0.5rem; }
+.cert-shot img { transition: transform calc(var(--m-hover) * 1.6) var(--ease); }
+.cert-zoom { position: absolute; inset-inline-end: 1.25rem; bottom: 1.25rem; display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 99px; background: rgb(22 42 44 / 0.9); padding: 0.375rem 0.75rem; font-size: 0.78rem; font-weight: 600; color: #f4efe6; transition: transform var(--m-hover) var(--ease); }
+.cert-pick, .cert-tools { display: none; }
+/* Words stay above the light. */
+:where(.cert-title, .cert-meta) { position: relative; z-index: 2; }
+
+/* A soft light that follows the pointer (components/pointer-light.tsx). */
+.pointer-light { position: absolute; inset: 0; overflow: clip; border-radius: inherit; pointer-events: none; z-index: 1; opacity: 0; transition: opacity 0.4s ease; }
+.pointer-light i { position: absolute; left: -11rem; top: -11rem; width: 22rem; height: 22rem; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.5), transparent); mix-blend-mode: soft-light; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cert:hover .pointer-light { opacity: 1; }
+  .cert:hover { transform: translateY(calc(var(--m-lift) * -1 * var(--mi))); box-shadow: 0 2px 4px rgb(var(--shadow-rgb) / 0.04), 0 30px 60px -24px rgb(var(--shadow-rgb) / 0.3); }
+  .cert-open:hover .cert-shot img { transform: scale(calc(1 + var(--m-zoom) * var(--mi))); }
+  .cert-open:hover .cert-zoom { transform: translateY(-2px); }
+  .seal-ring { transition: transform calc(var(--m-hover) * 3) var(--ease); }
+  .cert:hover .seal-ring { transform: rotate(40deg); }
+}
+
+/* Row, deck, podium and cover flow share a card: certificate on top, the seal pressed over its lower edge. */
+html:is([data-certs="podium"]) {
+  .certs { max-width: 32rem; margin-inline: auto; gap: 1.75rem; }
+  .cert-inner { padding: 0.75rem 0.75rem 1.5rem; }
+  .cert-media { order: -1; }
+  .cert-head { align-items: flex-end; padding-inline: 1rem; margin-top: -1.9rem; position: relative; z-index: 2; pointer-events: none; }
+  .cert-seal { width: 5.25rem; height: 5.25rem; border-radius: 50%; background: var(--surface); }
+  .cert-title { padding: 1.1rem 1rem 0; }
+  .cert-meta { padding: 1.1rem 1rem 0; }
+  .cert-action { padding: 1.4rem 1rem 0; margin-top: auto; }
+  /* An icon is enough here: a label would cover the document. */
+  .cert-zoom { bottom: 1.1rem; inset-inline-end: 1.1rem; padding: 0.55rem; font-size: 0; gap: 0; }
+}
+
+/* Shared controls */
+.deck-toggle, .rail-nav { display: none; }
+.rail-nav { gap: 0.5rem; }
+.rail-nav button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--ink); }
+.rail-nav button:hover { background: var(--ink); color: var(--bg); }
+.rail-nav button[disabled] { opacity: 0.35; pointer-events: none; }

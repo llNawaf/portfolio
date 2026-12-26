@@ -3,8 +3,11 @@
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
-import { flushSync } from "react-dom";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { MOTION } from "@/design/motion";
+import { prefersReduced } from "@/design/morph";
+import { changeTheme } from "@/design/theme-change";
+import { useDesign } from "@/design/use-design";
 import { Monogram } from "./monogram";
 import { container } from "./ui";
 
@@ -30,8 +33,6 @@ function useActiveSection() {
   return active;
 }
 
-const prefersReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /** A thin terracotta line under the bar that fills as the page is read. */
 function ScrollProgress({ label }: { label: string }) {
   const { scrollYProgress } = useScroll();
@@ -54,32 +55,11 @@ function ThemeToggle() {
   useEffect(() => setMounted(true), []);
   const isDark = mounted && resolvedTheme === "dark";
   const next = isDark ? "light" : "dark";
-
-  const toggle = (event: React.MouseEvent<HTMLButtonElement>) => {
-    // From now on the glyph animates between states (see .theme-anim in globals.css).
-    document.documentElement.classList.add("theme-anim");
-    const apply = () => setTheme(next);
-    if (!document.startViewTransition || prefersReduced()) return apply();
-    // The new theme opens as a circle centred on the button.
-    const r = event.currentTarget.getBoundingClientRect();
-    const x = r.left + r.width / 2;
-    const y = r.top + r.height / 2;
-    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-    const transition = document.startViewTransition(() => flushSync(apply));
-    transition.ready
-      .then(() =>
-        document.documentElement.animate(
-          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-          { duration: 650, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
-        ),
-      )
-      .catch(() => {});
-  };
-
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={(e) => changeTheme(() => setTheme(next), e.currentTarget)}
+      data-theme-toggle
       aria-label={t("toggleTheme", { mode: t(next) })}
       title={t("toggleTheme", { mode: t(next) })}
       className="group grid size-10 place-items-center rounded-full text-ink-soft transition-colors duration-300 hover:text-ink"
@@ -90,8 +70,8 @@ function ThemeToggle() {
 }
 
 /**
- * Sun to moon in one drawing: the core grows while a shadow disc slides over it to leave a
- * crescent, and the rays turn and draw in. Driven by the html "dark" class in CSS
+ * Sun to moon in one drawing: the rays draw in one after another while the core grows and a shadow disc
+ * swings over it to leave a crescent; back again, the crescent fills and the rays open in turn. Driven by the html "dark" class in CSS
  * (globals.css, .theme-glyph), so the first paint already shows the right state.
  */
 function ThemeGlyph() {
@@ -102,10 +82,14 @@ function ThemeGlyph() {
         <rect width="24" height="24" fill="#fff" />
         <circle className="theme-glyph-shade" cx="12" cy="12" r="8" fill="#000" />
       </mask>
-      <circle className="theme-glyph-core" cx="12" cy="12" r="8" fill="currentColor" mask="url(#theme-glyph-moon)" />
+      <g className="theme-glyph-body">
+        <circle className="theme-glyph-core" cx="12" cy="12" r="8" fill="currentColor" mask="url(#theme-glyph-moon)" />
+      </g>
       <g className="theme-glyph-rays" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-        {rays.map((deg) => (
-          <line key={deg} x1="12" y1="2.2" x2="12" y2="4.4" transform={`rotate(${deg} 12 12)`} />
+        {rays.map((deg, i) => (
+          <g key={deg} transform={`rotate(${deg} 12 12)`}>
+            <line className="theme-glyph-ray" style={{ "--i": i } as CSSProperties} x1="12" y1="2.2" x2="12" y2="4.4" />
+          </g>
         ))}
       </g>
     </svg>
@@ -116,6 +100,7 @@ function LanguageSwitch({ active }: { active: string }) {
   const t = useTranslations("ui");
   const locale = useLocale();
   const other = locale === "ar" ? "en" : "ar";
+  const { leave } = MOTION[useDesign("motion")];
   // Coming back with the Back button restores the faded page from cache: undo the fade.
   useEffect(() => {
     const reset = () => document.documentElement.classList.remove("leaving");
@@ -134,7 +119,7 @@ function LanguageSwitch({ active }: { active: string }) {
         if (prefersReduced()) return go();
         // A short fade so the switch reads as one movement rather than a reload.
         document.documentElement.classList.add("leaving");
-        window.setTimeout(go, 190);
+        window.setTimeout(go, leave);
       }}
       className="group relative rounded-full px-3 py-2 text-sm text-ink-soft transition-[color,transform] duration-300 hover:text-ink active:scale-95"
     >
@@ -157,11 +142,27 @@ function MenuIcon({ open }: { open: boolean }) {
 export function Navbar({ name }: { name: string }) {
   const t = useTranslations();
   const active = useActiveSection();
+  const { pill } = MOTION[useDesign("motion")];
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const bar = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    // Which way the page is moving, for the bar styles that respond to it (nav-styles.css). A change of direction
+    // counts only after a few pixels, so a resting finger does not make the bar flicker.
+    let turn = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const el = bar.current;
+      if (!el) return;
+      const down = el.dataset.going !== "up";
+      if (down ? y > turn : y < turn) turn = y;
+      else if (Math.abs(y - turn) > 14) {
+        el.dataset.going = down ? "up" : "down";
+        turn = y;
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -180,9 +181,11 @@ export function Navbar({ name }: { name: string }) {
     <>
       <ScrollProgress label={t("ui.scrollProgress")} />
       {/* Transparent over the top of the page; once scrolled it settles a little higher and
-          becomes a pane of frosted glass, so text behind it stays out of the way. */}
+          becomes a pane of clear glass (.nav-glass in globals.css). */}
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-[padding] duration-700 ease-out-soft ${scrolled || open ? "pt-2.5 md:pt-3" : "pt-4 md:pt-6"}`}
+        ref={bar}
+        data-open={open ? "" : undefined}
+        className={`nav-bar fixed inset-x-0 top-0 z-50 transition-[padding] duration-700 ease-out-soft ${scrolled || open ? "pt-2.5 md:pt-3" : "pt-4 md:pt-6"}`}
       >
         <div className={container}>
           <nav
@@ -202,15 +205,15 @@ export function Navbar({ name }: { name: string }) {
                   <a
                     href={`#${id}`}
                     aria-current={isActive(id) ? "true" : undefined}
-                    className={`group relative block rounded-full px-3.5 py-2 text-[14px] transition-colors duration-300 ${
+                    className={`nav-link group relative block rounded-full px-3.5 py-2 text-[14px] transition-colors duration-300 ${
                       isActive(id) ? "text-ink" : "text-ink-soft hover:text-ink"
                     }`}
                   >
                     {isActive(id) ? (
                       <motion.span
                         layoutId="nav-pill"
-                        className="absolute inset-0 rounded-full bg-ink/[0.06] dark:bg-white/[0.07]"
-                        transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                        className="nav-mark absolute inset-0 rounded-full bg-ink/[0.06] dark:bg-white/[0.07]"
+                        transition={pill}
                       />
                     ) : null}
                     <span className="relative">
@@ -218,7 +221,7 @@ export function Navbar({ name }: { name: string }) {
                       {/* Hover: a short underline that draws from the start edge. */}
                       <span
                         aria-hidden
-                        className={`absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-current transition-transform duration-400 ease-out-soft rtl:origin-right ${
+                        className={`nav-under absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-current transition-transform duration-400 ease-out-soft rtl:origin-right ${
                           isActive(id) ? "" : "group-hover:scale-x-100"
                         }`}
                       />
@@ -233,7 +236,7 @@ export function Navbar({ name }: { name: string }) {
               <ThemeToggle />
               <a
                 href="#contact"
-                className="ms-1 hidden rounded-full bg-ink px-4 py-2.5 text-[14px] font-medium text-bg transition-[background-color,transform] duration-300 hover:bg-accent active:scale-[0.97] md:inline-flex"
+                className="press ms-1 hidden rounded-full bg-ink px-4 py-2.5 text-[14px] font-medium text-bg hover:bg-accent md:inline-flex"
               >
                 {t("ui.getInTouch")}
               </a>
@@ -259,7 +262,7 @@ export function Navbar({ name }: { name: string }) {
                 exit={{ opacity: 0, y: -8, scale: 0.98 }}
                 transition={{ duration: 0.3, ease }}
                 style={{ transformOrigin: "top center" }}
-                className="nav-glass mt-2 rounded-3xl p-3 lg:hidden"
+                className="nav-glass nav-menu mt-2 rounded-3xl p-3 lg:hidden"
                 data-glass="on"
               >
                 <motion.ul initial="hidden" animate="shown" variants={{ shown: { transition: { staggerChildren: 0.045, delayChildren: 0.05 } } }}>

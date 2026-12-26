@@ -3,6 +3,8 @@
 import { MotionConfig } from "motion/react";
 import { ThemeProvider } from "next-themes";
 import { useEffect, useState } from "react";
+import { Magnetic } from "./magnetic";
+import { RevealObserver } from "./reveal-observer";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   // The reduced-motion preference is applied once hydrated: the server cannot know it, and
@@ -37,6 +39,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
       <MotionConfig reducedMotion={hydrated ? "user" : "never"}>{children}</MotionConfig>
+      <RevealObserver />
+      <Magnetic />
     </ThemeProvider>
   );
 }

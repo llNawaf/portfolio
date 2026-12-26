@@ -1,0 +1,63 @@
+/* ==== Projects ====
+   Parts: .project-stage (recording), .project-head, .project-desc, .project-tags, .project-link.
+   --stage is the preview's height; every visual sizes itself from it. */
+/* The names under the scene; an ordinary page does without them. */
+.project-pick { display: none; }
+
+.projects { --stage: 23rem; display: grid; gap: 1.5rem; }
+.project-item { min-width: 0; }
+.project { position: relative; display: flex; flex-direction: column; height: 100%; min-width: 0; overflow: clip; border: 1px solid var(--line); border-radius: 1.75rem; background: var(--surface); box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04), 0 12px 32px -12px rgb(var(--shadow-rgb) / 0.12); transition: transform var(--m-hover) var(--ease), box-shadow var(--m-hover) var(--ease), border-color 0.3s ease; }
+.project-stage { position: relative; display: flex; align-items: center; justify-content: center; height: var(--stage); padding: 2rem 1rem; overflow: clip; background: radial-gradient(90% 80% at 50% 0%, var(--surface), var(--surface-2) 85%); }
+.project-stage[data-tone="dark"] { background: radial-gradient(90% 70% at 50% 0%, #2b4c4f 0%, #162a2c 70%); }
+.dark .project-stage[data-tone="dark"] { background: radial-gradient(90% 70% at 50% 0%, #24403f 0%, #0f1f21 75%); }
+.project-dots { position: absolute; inset: 0; opacity: 0.6; background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 18px 18px; -webkit-mask-image: radial-gradient(ellipse at center, black, transparent 75%); mask-image: radial-gradient(ellipse at center, black, transparent 75%); }
+.project-zoom { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; transition: transform calc(var(--m-hover) * 1.7) var(--ease); }
+.project-body { display: flex; flex: 1; flex-direction: column; padding: 1.75rem; }
+.project-kind { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.75rem; }
+.project-kind span + span { font-size: 0.875rem; color: var(--ink-faint); }
+html[lang="ar"] .project-kind span + span { font-size: 0.9375rem; }
+.project-head h3 { --size: clamp(1.6rem, 2.4vw, 2rem); margin-top: 0.75rem; line-height: 1.12; color: var(--ink); text-wrap: balance; }
+.project-desc { margin-top: 1rem; color: var(--ink-soft); }
+.project-desc .ar-para { font-size: 1rem; line-height: 1.65; text-wrap: pretty; }
+.project-tags { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 1.5rem; }
+.project-link { margin-top: auto; padding-top: 1.75rem; }
+
+/* Visuals bounded by the stage, whatever its width. */
+.visual-laptop { position: relative; width: min(100%, calc(var(--stage) * 1.42)); margin-inline: auto; }
+.visual-panel { display: flex; width: min(100%, 46rem); justify-content: center; margin-inline: auto; }
+/* Outside the original, recordings lose the black bezel and base: a hairline and a shadow are enough. */
+html:not([data-projects="original"]) {
+  .laptop { width: 90%; }
+  .laptop-lid { background: none; padding: 0; border-radius: 0.75rem; box-shadow: 0 0 0 1px var(--device-edge), 0 30px 50px -26px rgb(var(--shadow-rgb) / 0.5); }
+  .laptop-screen { border-radius: 0.75rem; background: none; }
+  .laptop-base, .laptop-cam, .laptop-glare, .laptop-shadow { display: none; }
+}
+/* The two notes on the lead project keep to the corners, clear of the dashboard and the play button. */
+html:not([data-projects="original"]) .visual-laptop > .visual-extra:nth-child(2):not(:last-child) { width: 31%; inset-inline: auto -3%; top: -7%; }
+html:not([data-projects="original"]) .visual-laptop > .visual-extra:nth-child(3) { width: 47%; inset-inline: -3% auto; bottom: -9%; }
+@media (min-width: 40rem) { .projects { --stage: 25rem; } }
+@media (min-width: 64rem) { .project-body { padding: 2.25rem; } }
+
+/* ---- A photograph in front of the recording ---- it lifts away as the recording's window rises into its place. */
+.project-cover { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 1.25rem; overflow: clip; transition: opacity 0.45s ease, visibility 0.45s; }
+.cover-photo { position: relative; width: auto; height: calc(var(--stage) - 2.5rem); max-width: 100%; border-radius: 0.9rem; object-fit: contain; box-shadow: 0 0 0 1px rgb(22 42 44 / 0.08), 0 24px 40px -22px rgb(var(--shadow-rgb) / 0.6); transition: transform 0.7s var(--ease); }
+.project[data-cover] .project-stage { cursor: pointer; }
+.project[data-cover] .visual-laptop { transition: opacity 0.4s ease, transform 0.7s var(--ease); }
+.project[data-cover][data-preview="off"] .visual-laptop { opacity: 0; }
+.project[data-cover][data-preview="on"] .project-cover { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .project[data-cover][data-preview="off"] .visual-laptop { transform: translateY(1.5rem) scale(0.94); }
+  .project[data-cover][data-preview="on"] .visual-laptop { transition-delay: 0.08s; }
+  .project[data-cover][data-preview="on"] .cover-photo { transform: translateY(-1.25rem) scale(1.05); }
+}
+
+/* ---- While a recording plays ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .project[data-preview="on"] .project-zoom { transform: scale(calc(1 + var(--m-zoom) * var(--mi))); }
+}
+.visual-extra { transition: opacity 0.35s ease, transform var(--m-hover) var(--ease); }
+.project-item > .project { transition: transform var(--m-hover) var(--ease), box-shadow var(--m-hover) var(--ease), border-color 0.3s ease, opacity 0.4s ease; }
+html[data-hover="focus"] .projects:has([data-preview="on"]) .project[data-preview="off"] { opacity: 0.5; }
+
+/* Horizontal gallery */
+.project-tools { display: none; }

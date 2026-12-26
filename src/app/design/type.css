@@ -1,0 +1,32 @@
+/* ==== Arabic typefaces ====
+   Each has its own sizes, weights and leading: they differ a lot in how large they look and how
+   deep their marks reach. */
+html[lang="ar"] {
+  --ar-font: var(--font-plex-arabic, var(--font-readex));
+  --ar-body-lh: 1.85;
+  --ar-para-size: 1.0625rem;
+  --ar-lead-weight: 500;
+  --ar-display-weight: 700;
+  --ar-display-lh: 1.38;
+  --ar-display-scale: 1;
+  --ar-hero-weight: 700;
+  --ar-hero-scale: 1;
+  --ar-hero-lh: 1.24;
+  --body-family: var(--ar-font), var(--font-jakarta), sans-serif;
+  --display-family: var(--body-family);
+}
+html[lang="ar"][data-ar-font="readex"] { --ar-font: var(--font-readex); --ar-para-size: 1rem; --ar-body-lh: 1.92; --ar-lead-weight: 400; --ar-display-weight: 600; --ar-display-scale: 0.93; --ar-display-lh: 1.42; --ar-hero-weight: 600; --ar-hero-scale: 0.92; --ar-hero-lh: 1.3; }
+
+html[lang="ar"] .display { font-weight: var(--ar-display-weight); letter-spacing: 0; line-height: var(--ar-display-lh); }
+html[lang="ar"] .display-size { font-size: calc(var(--size) * var(--ar-display-scale)); }
+.display-size { font-size: var(--size); }
+html[lang="ar"] .ar-para { font-size: var(--ar-para-size); line-height: var(--ar-body-lh); }
+html[lang="ar"] .lead { font-weight: var(--ar-lead-weight); line-height: 1.75; }
+/* Certificate titles stay in English on the Arabic page: set for Latin. */
+html[lang="ar"] .display:lang(en) { line-height: 1.22; font-family: var(--font-jakarta), sans-serif; font-weight: 700; letter-spacing: -0.015em; }
+
+/* Vertical rhythm between sections. */
+.section { padding-block: 6rem; }
+@media (min-width: 48rem) {
+  .section { padding-block: 8rem; }
+}

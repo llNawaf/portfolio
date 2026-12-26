@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- The CV. `npm run cv` prints this page to public/files/Nawaf-Almatrafi-CV.pdf. Every measure is taken from the
+     original resume: A4, 487pt of text 54.2pt from the left edge, Times, 0.8pt rules. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Nawaf Almatrafi - CV</title>
+    <meta name="author" content="Nawaf Almatrafi" />
+    <style>
+      @page { size: A4; margin: 0; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html { -webkit-print-color-adjust: exact; }
+      body { width: 595.28pt; height: 841.8pt; overflow: hidden; padding: 43pt 54.2pt 0; background: #fff; color: #000; font: 10.5pt/13.75pt "Times New Roman", Times, serif; font-kerning: none; font-variant-ligatures: none; }
+      a { color: inherit; text-decoration: underline; text-decoration-thickness: 0.5pt; text-underline-offset: 1.2pt; }
+      header { text-align: center; }
+      h1 { font-size: 22pt; line-height: 26pt; }
+      .title { font-size: 11.5pt; font-weight: bold; line-height: 14pt; }
+      .contact { font-size: 10pt; line-height: 13.2pt; }
+      .contact i { font-style: normal; padding: 0 3pt; }
+      h2 { margin: 8.2pt 0 3.8pt; padding-bottom: 1.6pt; border-bottom: 0.8pt solid #000; font-size: 11.5pt; line-height: 13pt; }
+      h3 { font-size: inherit; line-height: inherit; }
+      h3 em { font-weight: normal; }
+      p + h3 { margin-top: 1.8pt; }
+      .project + .project { margin-top: 4.2pt; }
+      ul { list-style: none; }
+      /* In the flow, not positioned: text extraction then reads each bullet before its own line. */
+      li { padding-left: 11.5pt; text-indent: -9.5pt; }
+      li::before { content: "•"; display: inline-block; width: 9.5pt; text-indent: 0; font-size: 9pt; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Nawaf Almatrafi</h1>
+      <p class="title">CLOUD SECURITY ENGINEER</p>
+      <p class="contact"><a href="mailto:nawafalmatrafi0@gmail.com">nawafalmatrafi0@gmail.com</a> <i>|</i> Medina, Saudi Arabia</p>
+      <p class="contact"><a href="https://www.linkedin.com/in/nawaf-almatrafi-35737a411/">LinkedIn</a> <i>|</i> <a href="https://github.com/llNawaf">GitHub</a> <i>|</i> <a href="https://gitlab.com/llNawaf">GitLab</a></p>
+    </header>
+
+    <h2>PROFESSIONAL SUMMARY</h2>
+    <p>Information Technology undergraduate focused on Cloud Security and DevSecOps, certified in CompTIA Security+ and Oracle Cloud Infrastructure Foundations. Lab experience with Docker, NGINX, Linux and GitLab CI/CD, including fixing broken access control in an open-source application, and university team experience preparing and analyzing AWS CloudTrail data. Looking to help engineering teams release securely, with clear checks before deployment and well-documented fixes. Finalist in the Amad FinTech hackathon.</p>
+
+    <h2>EDUCATION</h2>
+    <h3>Bachelor of Science in Information Technology</h3>
+    <p><em>Islamic University of Madinah | Expected Graduation: Fall 2027</em></p>
+
+    <h2>PROFESSIONAL CERTIFICATIONS &amp; CREDENTIALS</h2>
+    <h3>CompTIA Security+</h3>
+    <p><em>Issued September 2026 | Credential ID: COMP001023127267</em></p>
+    <h3>Oracle Cloud Infrastructure 2026 Foundations Associate</h3>
+    <p><em>Passed December 2026 | <a href="https://catalog-education.oracle.com/ords/certview/sharebadge?id=9be57afd92ff9dca10a01ee25c1ed4a925c286ed080d8f89f09b1edc1f0070c5">Verify credential</a></em></p>
+    <h3>IBM SkillsBuild – Lifelong Professional Skills (Digital Badge)</h3>
+    <p><em>Issued December 19, 2026 | Foundational level | <a href="https://www.credly.com/badges/d0b05456-9946-4b37-88d5-29d1cdb54919/public_url">Verify badge</a></em></p>
+
+    <h2>PROJECTS</h2>
+    <div class="project">
+      <h3>Hospital Management – DevSecOps Lab | <em>Laravel, Docker Compose, MySQL, NGINX, GitLab CI/CD | <a href="https://github.com/llNawaf/hospital-management-devsecops-lab">GitHub</a></em></h3>
+      <ul>
+        <li>Containerized an open-source Laravel application with a multi-stage Docker build, Compose and NGINX.</li>
+        <li>Deployed it through GitLab CI/CD on a self-hosted runner; added test and security-scan jobs, verified locally.</li>
+        <li>Fixed broken access control that let any signed-in user open the admin panel, with tests to confirm it.</li>
+      </ul>
+    </div>
+    <div class="project">
+      <h3>Node.js Deployment – CI/CD Lab | <em>Express.js, MySQL, Docker Compose, NGINX, GitLab CI/CD | <a href="https://github.com/llNawaf/nodejs-deployment-lab">GitHub</a></em></h3>
+      <ul>
+        <li>Containerized an existing Express.js REST API and ran it behind an NGINX reverse proxy as a non-root user.</li>
+        <li>Built a GitLab CI/CD deployment pipeline and resolved a failed build caused by a missing lock file.</li>
+        <li>Added a health check that returns 503 when the database is down, and 6 integration tests, passing locally.</li>
+      </ul>
+    </div>
+    <div class="project">
+      <h3>Smart IV Bag Monitoring – IoT Project | <em>ESP32, HX711, Load Cell, Arduino, Python, FastAPI | <a href="https://github.com/llNawaf/smart-iv-monitor">GitHub</a></em></h3>
+      <ul>
+        <li>Built a university prototype that reads the weight of an IV bag using an ESP32, load cell and HX711.</li>
+        <li>Connected the boards to a FastAPI backend and a four-bed dashboard (one bed live, three simulated).</li>
+        <li>Tested low-fluid and stopped-flow alerts in simulation, with automated tests for the backend and dashboard.</li>
+      </ul>
+    </div>
+    <div class="project">
+      <h3>AWS CloudTrail Attack Detection – Cloud Security &amp; ML | <em>Python, pandas, scikit-learn | <a href="https://github.com/llNawaf/cloudtrail-attack-classification">GitHub</a></em></h3>
+      <ul>
+        <li>Worked in a team of 3 to classify AWS CloudTrail events as normal or attack-related (4,216 labeled events).</li>
+        <li>Prepared the data: exploration, cleaning, selecting 7 of 148 fields, stratified split and one-hot encoding.</li>
+        <li>Found that 838 of 844 validation events repeated training patterns, making validation scores optimistic.</li>
+      </ul>
+    </div>
+
+    <h2>HARD SKILLS</h2>
+    <p>Docker, Docker Compose, GitLab CI/CD, GitLab Runner, NGINX, Linux, Bash, Git, Python, pandas, scikit-learn, JavaScript, REST APIs, MySQL, AWS CloudTrail, Log Analysis, Role-Based Access Control (RBAC), Secret Scanning, Dependency Auditing</p>
+
+    <h2>SOFT SKILLS</h2>
+    <p>Analytical Thinking, Root Cause Analysis, Technical Communication, Team Collaboration, Ownership</p>
+
+    <h2>LANGUAGES</h2>
+    <p>Arabic, English</p>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+/* ==== Projects: how a card's text is set (data-project-text) ==== */
+
+/* ---- The deck ---- */
+@media (min-width: 48rem) and (min-height: 40rem) {
+  html[data-depth="smooth"] { --deck-back: 0.94; --deck-tip: -4deg; --deck-lift: -0.8rem; --deck-dim: 0.2; --deck-from: 0.955; --deck-lag: 2.4rem; }
+}
+
+/* ==== The text of a project (data-project-text) ==== the same words in a different order of importance. */
+.project-note { margin-top: 0.75rem; font-size: 0.84375rem; }
+:is(.project-what, .project-detail) { text-wrap: pretty; }
+html[lang="ar"] :is(.project-what, .project-detail, .project-note) { line-height: 1.8; }
+.project-label { display: none; }
+html:not([data-project-text="current"]) {
+  .project-full { display: none; }
+  .project-body { gap: 0; }
+  .project-kind { font-size: 0.875rem; }
+  .project-what { font-size: 1.0625rem; line-height: 1.5; font-weight: 500; color: var(--ink); }
+  .project-detail { margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.55; color: var(--ink-soft); }
+  .project-note { margin-top: 0.5rem; color: var(--ink-faint); }
+  /* Technologies as a plain line with their marks: the boxes around them said nothing. */
+  .project-tags { gap: 0.4rem 1.15rem; margin-top: 1.25rem; }
+  /* The names stay in Latin order, and the line starts where Arabic reading starts. */
+  &[dir="rtl"] .project-tags { justify-content: flex-end; }
+  .project-tags .tech { padding: 0; border-color: transparent; background: none; box-shadow: none; font-size: 0.8125rem; color: var(--ink-soft); }
+  .project-link { padding-top: 1.25rem; }
+}

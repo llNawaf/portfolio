@@ -1,47 +1,64 @@
-import { pick, sections, skillGroups, softSkills, type Locale } from "@/content/site";
-import { Reveal, StaggerItem, StaggerList } from "../reveal";
+import { BadgeCheck, ListChecks, NotebookPen, Radar, ScanSearch, UsersRound } from "lucide-react";
+import { pick, sections, skillGroups, skillsTitle, softSkills, type Locale, type SoftSkillIcon } from "@/content/site";
+import { Arrangement, ArrangementItem, PickButton } from "../arrangement";
+import { Reveal } from "../reveal";
 import { Section } from "../section";
+import { SkillKeys } from "../skill-keys";
 import { TechTag } from "../tech-tag";
+
+const softIcons: Record<SoftSkillIcon, typeof Radar> = {
+  search: ScanSearch,
+  notes: NotebookPen,
+  ownership: BadgeCheck,
+  verify: ListChecks,
+  radar: Radar,
+  team: UsersRound,
+};
 
 export function Skills({ locale }: { locale: Locale }) {
   return (
     <Section id="skills" index="04" title={pick(sections.skills.title, locale)}>
-      <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
-        {skillGroups.map((group, i) => (
-          <Reveal key={group.id} variant="card" delay={(i % 2) * 0.08} className={group.layout === "full" ? "md:col-span-2" : "h-full"}>
-            <article className="h-full rounded-[1.5rem] border border-line bg-surface p-6 transition-[box-shadow,border-color] duration-500 ease-out-soft hover:border-line-strong hover:shadow-soft md:p-8">
-              <h3 className="text-[18px] font-bold tracking-[-0.01em] text-ink">{pick(group.title, locale)}</h3>
-              <StaggerList className="mt-6 flex flex-wrap gap-2">
+      {/* Every arrangement (soft-skills.css) uses these same elements. */}
+      <Reveal className="soft" vt="vt-soft">
+        <h3 className="soft-title">{pick(softSkills.title, locale)}</h3>
+        <ul className="soft-list">
+          {softSkills.items.map((item, i) => {
+            const Icon = softIcons[item.icon];
+            return (
+              <li key={item.icon} style={{ "--s": i } as React.CSSProperties}>
+                <span aria-hidden className="soft-num">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <Icon className="soft-icon" strokeWidth={1.6} aria-hidden />
+                <span className="soft-label">{pick(item.label, locale)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </Reveal>
+      <h3 className="hard-title">{pick(skillsTitle, locale)}</h3>
+      <SkillKeys>
+        <Arrangement kind="skills">
+          {skillGroups.map((group, i) => (
+            <ArrangementItem key={group.id} index={i} vt={`vt-skill-${i}`} className="skill-group" style={{ "--n": group.items.length } as React.CSSProperties}>
+              <h4 className="skill-title">{pick(group.title, locale)}</h4>
+              <ul className="skill-list">
                 {group.items.map((item) => (
-                  // The entrance animates the list item; the hover is on the inner tag so the two never fight.
-                  <StaggerItem key={pick(item.label, "en")}>
+                  <li key={pick(item.label, "en")} data-tech={pick(item.label, "en")}>
                     <TechTag
                       logo={item.logo}
                       glyph={item.glyph}
                       // Product names are isolated so their punctuation stays in place inside Arabic text.
                       label={typeof item.label === "string" ? <bdi>{item.label}</bdi> : pick(item.label, locale)}
                     />
-                  </StaggerItem>
+                  </li>
                 ))}
-              </StaggerList>
-            </article>
-          </Reveal>
-        ))}
-
-        {/* Kept small on purpose: a quiet line under the technical skills. */}
-        <Reveal className="md:col-span-2">
-          <div className="flex flex-col gap-3 rounded-[1.25rem] border border-line px-6 py-4 sm:flex-row sm:items-center sm:gap-5 md:px-8">
-            <h3 className="shrink-0 text-[14px] font-bold text-ink-soft">{pick(softSkills.title, locale)}</h3>
-            <ul className="flex flex-wrap gap-x-1.5 gap-y-1.5">
-              {softSkills.items.map((item) => (
-                <li key={item.en} className="rounded-lg bg-sage-soft px-2.5 py-1 text-[13px] font-medium text-ink-soft">
-                  {pick(item, locale)}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Reveal>
-      </div>
+              </ul>
+              <PickButton index={i} name={pick(group.title, locale)} className="skill-open" />
+            </ArrangementItem>
+          ))}
+        </Arrangement>
+      </SkillKeys>
     </Section>
   );
 }

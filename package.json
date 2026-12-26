@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "cv": "node scripts/cv.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",

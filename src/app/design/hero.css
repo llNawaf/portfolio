@@ -1,0 +1,30 @@
+/* ==== About layouts ==== */
+.about-body > * + * { margin-top: 1.5rem; }
+.about-body .lead { font-size: clamp(1.4rem, 2.5vw, 1.95rem); font-weight: 600; line-height: 1.38; letter-spacing: -0.015em; color: var(--ink); text-wrap: pretty; }
+.about-body .ar-para { font-size: 1.0625rem; line-height: 1.8; color: var(--ink-soft); text-wrap: pretty; }
+/* Four steps: the statement, who is behind it, then the work and its purpose. */
+html .about-body .support { font-size: 1.1875rem; line-height: 1.7; color: var(--ink); }
+html[lang="ar"] .about-body .lead { font-size: clamp(1.3rem, 2.2vw, 1.7rem); font-weight: 500; line-height: 1.75; letter-spacing: 0; }
+html[lang="ar"] .about-body .support { font-size: calc(var(--ar-para-size) * 1.08); line-height: var(--ar-body-lh); }
+.about-grid { display: grid; gap: 2.5rem; }
+
+/* ---- The two weights over the path ---- who, then what for. The path underlines itself once the words have settled. */
+.hero-path { display: none; }
+/* On a first visit the entrance waits for the opening mark (globals.css), and these wait with it. */
+html[data-splash] { --intro: 1.05s; }
+html:is([data-identity="traced"]) {
+  .hero-path { display: block; max-width: 44rem; text-wrap: balance; color: var(--ink-soft); }
+}
+html[data-identity="traced"] {
+  .hero-path { margin-top: 0.85rem; font-family: var(--display-family); font-size: clamp(1.125rem, 1.75vw, 1.4375rem); font-weight: 500; line-height: 1.55; letter-spacing: -0.004em; }
+  &[lang="ar"] .hero-path { margin-top: 0.6rem; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); font-weight: 400; line-height: 1.95; letter-spacing: 0; }
+}
+@keyframes path-trace { from { background-size: 0% 1.5px; } }
+@keyframes soft-in { from { opacity: 0; } }
+.about-step { margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 700; color: var(--accent-text); }
+@media (min-width: 64rem) {
+  html:is([data-about="margin"]) .about-body[data-count="3"] > :nth-child(3) { grid-column: 1 / -1; }
+  /* Steps are rows: the name of the step beside what is done in it. */
+  html:is([data-about="margin"]) .about-body:has(.about-step) > :nth-child(n + 2) { display: grid; grid-column: 1 / -1; grid-template-columns: 9rem minmax(0, 1fr); gap: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line-strong); }
+  html:is([data-about="margin"]) .about-step { margin-top: 0.3rem; font-size: 0.9375rem; }
+}

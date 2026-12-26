@@ -24,7 +24,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     "@type": "Person",
     name: pick(profile.name, locale),
     alternateName: locale === "ar" ? profile.name.en : profile.name.ar,
-    jobTitle: profile.title[locale].join(" | "),
+    jobTitle: locale === "ar" ? "طالب تقنية معلومات" : "IT Student",
     description: pick(profile.description, locale),
     affiliation: { "@type": "CollegeOrUniversity", name: pick(profile.facts[0].value, locale) },
     hasCredential: certifications.map((c) => ({
